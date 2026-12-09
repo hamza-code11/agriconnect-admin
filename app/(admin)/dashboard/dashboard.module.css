@@ -1,0 +1,26 @@
+/* src/app/(admin)/dashboard/dashboard.module.css */
+.container {
+  display: flex;
+  flex-direction: column;
+  gap: var(--spacing-lg);
+}
+
+.welcomeSection {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+
+.welcomeTitle {
+  font-family: var(--font-bold);
+  font-size: var(--font-2xl);
+  color: var(--text-primary);
+  margin-bottom: 4px;
+}
+
+.welcomeSubtitle {
+  font-family: var(--font-regular);
+  font-size: var(--font-sm);
+  color: var(--text-secondary);
+}
+

@@ -1,0 +1,17 @@
+/* src/components/admin/machinery/MachineryBookingsTab.module.css */
+.wrapper { display: flex; flex-direction: column; gap: var(--spacing-md); }
+.card { background-color: var(--bg-card); border: 1px solid var(--border-color); border-radius: var(--radius-lg); padding: var(--spacing-md); display: flex; flex-direction: column; gap: var(--spacing-sm); }
+.header { display: flex; align-items: center; gap: var(--spacing-sm); padding-bottom: var(--spacing-sm); border-bottom: 1px dashed var(--border-color); }
+.avatar { width: 36px; height: 36px; border-radius: var(--radius-full); object-fit: cover; }
+.info { flex: 1; }
+.name { font-family: var(--font-semibold); font-size: var(--font-sm); color: var(--text-primary); }
+.phone { font-family: var(--font-regular); font-size: 11px; color: var(--text-muted); }
+.status { padding: 4px 10px; border-radius: var(--radius-full); font-family: var(--font-bold); font-size: 10px; text-transform: uppercase; }
+.statusCompleted { background-color: var(--success-light); color: var(--success); }
+.statusOngoing { background-color: var(--warning-light); color: var(--warning); }
+.body { display: flex; gap: var(--spacing-xl); align-items: center; }
+.dateBox, .priceBox { display: flex; flex-direction: column; gap: 2px; }
+.label { font-family: var(--font-medium); font-size: 11px; color: var(--text-muted); text-transform: uppercase; }
+.value { font-family: var(--font-semibold); font-size: var(--font-sm); color: var(--text-primary); }
+.subValue { font-family: var(--font-regular); font-size: 11px; color: var(--text-muted); }
+.priceValue { font-family: var(--font-extrabold); font-size: var(--font-lg); color: var(--accent-primary); }

@@ -1,0 +1,82 @@
+/* src/components/admin/buyers/BuyerOffersTab.module.css */
+.wrapper { display: flex; flex-direction: column; gap: var(--spacing-md); }
+
+.card {
+  background-color: var(--bg-card);
+  border: 1px solid var(--border-color);
+  border-radius: var(--radius-lg);
+  padding: var(--spacing-md);
+  display: flex;
+  flex-direction: column;
+  gap: var(--spacing-sm);
+}
+
+.cardHeader { display: flex; gap: var(--spacing-md); align-items: flex-start; }
+
+.cropImage { width: 64px; height: 64px; border-radius: var(--radius-md); object-fit: cover; flex-shrink: 0; }
+
+.cropInfo { flex: 1; display: flex; flex-direction: column; gap: 4px; }
+
+.cropName { font-family: var(--font-bold); font-size: var(--font-md); color: var(--text-primary); }
+
+.meta { font-family: var(--font-regular); font-size: var(--font-xs); color: var(--text-muted); }
+
+.farmerRow { display: flex; align-items: center; gap: 6px; margin-top: 4px; }
+
+.farmerAvatar { width: 20px; height: 20px; border-radius: var(--radius-full); object-fit: cover; }
+
+.farmerName { font-family: var(--font-medium); font-size: 11px; color: var(--text-secondary); }
+
+.status {
+  padding: 4px 10px;
+  border-radius: var(--radius-full);
+  font-family: var(--font-bold);
+  font-size: 10px;
+  text-transform: uppercase;
+  white-space: nowrap;
+}
+
+.statusPending { background-color: var(--warning-light); color: var(--warning); }
+.statusAccepted { background-color: var(--success-light); color: var(--success); }
+.statusRejected { background-color: var(--danger-light); color: var(--danger); }
+
+/* History */
+.historySection { padding-top: var(--spacing-sm); border-top: 1px dashed var(--border-color); }
+
+.historyTitle {
+  font-family: var(--font-semibold);
+  font-size: 11px;
+  color: var(--text-muted);
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+  margin-bottom: 8px;
+}
+
+.historyRow {
+  display: flex;
+  align-items: center;
+  gap: var(--spacing-sm);
+  padding: 6px 0;
+  border-bottom: 1px solid var(--border-light);
+}
+
+.historyRow:last-child { border-bottom: none; }
+
+.attemptNo {
+  width: 22px;
+  height: 22px;
+  border-radius: var(--radius-full);
+  background-color: var(--accent-ultra-light);
+  color: var(--accent-primary);
+  font-family: var(--font-bold);
+  font-size: 10px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+
+.historyTime { font-family: var(--font-regular); font-size: 12px; color: var(--text-secondary); flex: 1; }
+
+.historyPrice { font-family: var(--font-bold); font-size: var(--font-sm); color: var(--accent-primary); }
+

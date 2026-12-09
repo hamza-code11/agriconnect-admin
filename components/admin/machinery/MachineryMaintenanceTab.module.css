@@ -1,0 +1,10 @@
+/* src/components/admin/machinery/MachineryMaintenanceTab.module.css */
+.wrapper { display: flex; flex-direction: column; gap: var(--spacing-md); }
+.infoCard { background-color: var(--bg-card); border: 1px solid var(--border-color); border-radius: var(--radius-lg); padding: var(--spacing-lg); }
+.title { font-family: var(--font-bold); font-size: var(--font-md); color: var(--text-primary); margin-bottom: var(--spacing-md); padding-bottom: var(--spacing-sm); border-bottom: 1px solid var(--border-light); }
+.grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: var(--spacing-md); }
+.item { display: flex; flex-direction: column; gap: 4px; }
+.label { font-family: var(--font-medium); font-size: 12px; color: var(--text-muted); text-transform: uppercase; }
+.value { font-family: var(--font-semibold); font-size: var(--font-sm); color: var(--text-primary); }
+.conditionGood { color: var(--success); }
+@media (max-width: 600px) { .grid { grid-template-columns: 1fr; } }

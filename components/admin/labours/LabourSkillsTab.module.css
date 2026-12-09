@@ -1,0 +1,67 @@
+/* src/components/admin/labours/LabourSkillsTab.module.css */
+.wrapper { display: flex; flex-direction: column; gap: var(--spacing-md); }
+
+.card {
+  background-color: var(--bg-card);
+  border: 1px solid var(--border-color);
+  border-radius: var(--radius-lg);
+  padding: var(--spacing-md);
+}
+
+.cardTitle {
+  font-family: var(--font-bold);
+  font-size: var(--font-sm);
+  color: var(--text-primary);
+  margin-bottom: var(--spacing-sm);
+}
+
+.chipRow { display: flex; flex-wrap: wrap; gap: 8px; }
+
+.chip {
+  padding: 6px 14px;
+  background-color: var(--accent-ultra-light);
+  color: var(--accent-primary);
+  border-radius: var(--radius-full);
+  font-family: var(--font-medium);
+  font-size: var(--font-xs);
+}
+
+.chipCrop {
+  background-color: var(--success-light);
+  color: var(--success);
+}
+
+/* Info Grid */
+.infoGrid {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: var(--spacing-md);
+}
+
+.infoCard {
+  background-color: var(--bg-card);
+  border: 1px solid var(--border-color);
+  border-radius: var(--radius-lg);
+  padding: var(--spacing-md);
+}
+
+.infoLabel {
+  font-family: var(--font-medium);
+  font-size: 11px;
+  color: var(--text-muted);
+  text-transform: uppercase;
+  margin-bottom: 4px;
+}
+
+.infoValue {
+  font-family: var(--font-bold);
+  font-size: var(--font-md);
+  color: var(--text-primary);
+}
+
+.available { color: var(--success); }
+
+@media (max-width: 640px) {
+  .infoGrid { grid-template-columns: 1fr; }
+}
+

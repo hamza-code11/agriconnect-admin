@@ -1,0 +1,35 @@
+/* src/components/admin/machinery/MachineryProfileCard.module.css */
+.card {
+  background-color: var(--bg-card); border: 1px solid var(--border-color); border-radius: var(--radius-lg);
+  padding: var(--spacing-lg); display: flex; gap: var(--spacing-lg); align-items: flex-start; flex-wrap: wrap;
+}
+.machineImage {
+  width: 140px; height: 140px; border-radius: var(--radius-lg); object-fit: cover;
+  border: 3px solid var(--accent-ultra-light); flex-shrink: 0; background-color: var(--bg-secondary);
+}
+.infoArea { flex: 1; display: flex; flex-direction: column; gap: 6px; min-width: 250px; }
+.nameRow { display: flex; align-items: center; gap: var(--spacing-sm); flex-wrap: wrap; }
+.name { font-family: var(--font-bold); font-size: var(--font-xl); color: var(--text-primary); }
+.typeBadge { padding: 2px 8px; background-color: var(--bg-secondary); border-radius: var(--radius-sm); font-family: var(--font-medium); font-size: 11px; color: var(--text-secondary); }
+.statusBadge { padding: 4px 10px; border-radius: var(--radius-full); font-family: var(--font-bold); font-size: 10px; text-transform: uppercase; }
+.statusAvailable { background-color: var(--success-light); color: var(--success); }
+.statusRented { background-color: var(--warning-light); color: var(--warning); }
+.statusMaintenance { background-color: var(--danger-light); color: var(--danger); }
+.ratingBadge { display: inline-flex; align-items: center; gap: 4px; background-color: #FEF3C7; color: #D97706; padding: 2px 8px; border-radius: var(--radius-full); font-size: 11px; font-weight: 700; }
+.metaRow { display: flex; flex-wrap: wrap; gap: var(--spacing-md); margin-top: var(--spacing-sm); }
+.metaItem { display: flex; align-items: center; gap: 6px; color: var(--text-secondary); font-family: var(--font-regular); font-size: var(--font-sm); }
+.metaItem svg { color: var(--text-muted); }
+
+.ownerRow { display: flex; align-items: center; gap: 10px; margin-top: var(--spacing-md); padding: 10px 14px; background-color: var(--bg-secondary); border-radius: var(--radius-md); width: fit-content; }
+.ownerLabel { font-family: var(--font-regular); font-size: 12px; color: var(--text-muted); }
+.ownerName { font-family: var(--font-semibold); font-size: var(--font-sm); color: var(--text-primary); }
+.callBtn { margin-left: 10px; padding: 4px 10px; background-color: var(--accent-primary); color: #fff; border-radius: var(--radius-full); font-family: var(--font-bold); font-size: 10px; text-decoration: none; }
+
+.statsRow { display: flex; gap: var(--spacing-md); margin-left: auto; flex-wrap: wrap; }
+.statBox { background-color: var(--bg-secondary); border-radius: var(--radius-md); padding: var(--spacing-sm) var(--spacing-md); text-align: center; min-width: 90px; }
+.statValue { font-family: var(--font-extrabold); font-size: var(--font-lg); color: var(--accent-primary); }
+.statLabel { font-family: var(--font-medium); font-size: 10px; color: var(--text-muted); text-transform: uppercase; margin-top: 2px; }
+
+@media (max-width: 768px) {
+  .statsRow { margin-left: 0; width: 100%; justify-content: space-between; }
+}

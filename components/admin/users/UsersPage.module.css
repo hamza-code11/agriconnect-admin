@@ -1,0 +1,7 @@
+/* src/components/admin/users/UsersPage.module.css */
+.container {
+  display: flex;
+  flex-direction: column;
+  gap: var(--spacing-lg);
+  width: 100%;
+}

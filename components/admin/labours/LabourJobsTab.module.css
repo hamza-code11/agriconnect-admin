@@ -1,0 +1,79 @@
+/* src/components/admin/labours/LabourJobsTab.module.css */
+.wrapper { display: flex; flex-direction: column; gap: var(--spacing-md); }
+
+.card {
+  background-color: var(--bg-card);
+  border: 1px solid var(--border-color);
+  border-radius: var(--radius-lg);
+  padding: var(--spacing-md);
+  display: flex;
+  flex-direction: column;
+  gap: var(--spacing-sm);
+}
+
+.cardHeader {
+  display: flex;
+  align-items: center;
+  gap: var(--spacing-sm);
+  padding-bottom: var(--spacing-sm);
+  border-bottom: 1px dashed var(--border-color);
+}
+
+.farmerAvatar {
+  width: 32px;
+  height: 32px;
+  border-radius: var(--radius-full);
+  object-fit: cover;
+  flex-shrink: 0;
+}
+
+.headerInfo { flex: 1; display: flex; flex-direction: column; gap: 2px; }
+
+.farmerName { font-family: var(--font-semibold); font-size: var(--font-sm); color: var(--text-primary); }
+
+.farmerPhone { font-family: var(--font-regular); font-size: 11px; color: var(--text-muted); }
+
+.status {
+  padding: 4px 10px;
+  border-radius: var(--radius-full);
+  font-family: var(--font-bold);
+  font-size: 10px;
+  text-transform: uppercase;
+  white-space: nowrap;
+}
+
+.statusCompleted { background-color: var(--success-light); color: var(--success); }
+.statusOngoing { background-color: var(--warning-light); color: var(--warning); }
+.statusCancelled { background-color: var(--danger-light); color: var(--danger); }
+
+/* Body */
+.body { display: flex; gap: var(--spacing-md); align-items: center; }
+
+.cropImage {
+  width: 56px;
+  height: 56px;
+  border-radius: var(--radius-md);
+  object-fit: cover;
+  flex-shrink: 0;
+}
+
+.cropInfo { flex: 1; display: flex; flex-direction: column; gap: 3px; }
+
+.cropName { font-family: var(--font-bold); font-size: var(--font-md); color: var(--text-primary); }
+
+.cropType { font-family: var(--font-regular); font-size: var(--font-xs); color: var(--text-muted); font-weight: 400; }
+
+.workType { font-family: var(--font-regular); font-size: 12px; color: var(--text-secondary); }
+
+.dateRange { font-family: var(--font-regular); font-size: 11px; color: var(--text-muted); }
+
+.wageArea { text-align: right; display: flex; flex-direction: column; gap: 2px; }
+
+.totalWage { font-family: var(--font-extrabold); font-size: var(--font-lg); color: var(--accent-primary); }
+
+.wagePerDay { font-family: var(--font-regular); font-size: 11px; color: var(--text-muted); }
+
+@media (max-width: 640px) {
+  .body { flex-wrap: wrap; }
+  .wageArea { width: 100%; text-align: left; }
+}

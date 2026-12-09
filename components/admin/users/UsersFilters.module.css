@@ -1,0 +1,122 @@
+/* src/components/admin/users/UsersFilters.module.css */
+.wrapper {
+  display: flex;
+  flex-direction: column;
+  gap: var(--spacing-md);
+}
+
+/* Search */
+.searchBox {
+  display: flex;
+  align-items: center;
+  gap: var(--spacing-sm);
+  background-color: var(--bg-card);
+  border: 1px solid var(--border-color);
+  border-radius: var(--radius-full);
+  padding: 10px var(--spacing-md);
+  color: var(--text-secondary);
+}
+
+.searchBox input {
+  border: none;
+  background: transparent;
+  outline: none;
+  color: var(--text-primary);
+  font-family: var(--font-regular);
+  font-size: var(--font-sm);
+  flex: 1;
+}
+
+.searchBox input::placeholder {
+  color: var(--text-muted);
+}
+
+/* New Row: Tabs + Roles */
+.filterRow {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap; /* Mobile par wrap ho jaye */
+  gap: var(--spacing-md);
+  border-bottom: 1px solid var(--border-color);
+  padding-bottom: var(--spacing-sm);
+}
+
+/* Tabs */
+.tabs {
+  display: flex;
+  gap: var(--spacing-sm);
+}
+
+.tab {
+  padding: 8px var(--spacing-md);
+  background: transparent;
+  border: none;
+  border-radius: var(--radius-full);
+  color: var(--text-secondary);
+  font-family: var(--font-medium);
+  font-size: var(--font-sm);
+  cursor: pointer;
+  transition: all 0.2s;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.tab:hover {
+  background-color: var(--bg-secondary);
+  color: var(--text-primary);
+}
+
+.tabActive {
+  background-color: var(--accent-primary);
+  color: #FFFFFF;
+  font-family: var(--font-bold);
+}
+
+.count {
+  background-color: rgba(255,255,255,0.2);
+  color: inherit;
+  padding: 2px 8px;
+  border-radius: var(--radius-full);
+  font-size: 11px;
+  font-family: var(--font-bold);
+}
+
+.tab:not(.tabActive) .count {
+  background-color: var(--bg-secondary);
+  color: var(--text-secondary);
+}
+
+/* Roles Container */
+.rolesContainer {
+  display: flex;
+  align-items: center;
+  gap: var(--spacing-xs);
+  flex-wrap: wrap;
+}
+
+.roleChip {
+  padding: 6px 12px;
+  background-color: var(--bg-card);
+  border: 1px solid var(--border-color);
+  border-radius: var(--radius-full);
+  color: var(--text-secondary);
+  font-family: var(--font-medium);
+  font-size: var(--font-xs);
+  cursor: pointer;
+  transition: all 0.2s;
+  white-space: nowrap;
+}
+
+.roleChip:hover {
+  border-color: var(--accent-primary);
+  color: var(--accent-primary);
+}
+
+.roleChipActive {
+  background-color: var(--accent-ultra-light);
+  border-color: var(--accent-primary);
+  color: var(--accent-primary);
+  font-family: var(--font-bold);
+}

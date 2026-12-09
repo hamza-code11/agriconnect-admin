@@ -1,0 +1,14 @@
+/* src/components/admin/machinery/MachineryOwnerTab.module.css */
+.wrapper { display: flex; flex-direction: column; gap: var(--spacing-md); }
+.card { background-color: var(--bg-card); border: 1px solid var(--border-color); border-radius: var(--radius-lg); padding: var(--spacing-lg); display: flex; flex-direction: column; gap: var(--spacing-lg); }
+.profile { display: flex; align-items: center; gap: var(--spacing-md); padding-bottom: var(--spacing-md); border-bottom: 1px solid var(--border-light); }
+.avatar { width: 64px; height: 64px; border-radius: var(--radius-full); object-fit: cover; }
+.info { flex: 1; display: flex; flex-direction: column; gap: 2px; }
+.name { font-family: var(--font-bold); font-size: var(--font-lg); color: var(--text-primary); }
+.role { font-family: var(--font-medium); font-size: var(--font-xs); color: var(--text-muted); text-transform: uppercase; }
+.callBtn { display: flex; align-items: center; gap: 6px; padding: 8px 16px; background-color: var(--accent-primary); color: #fff; border-radius: var(--radius-full); font-family: var(--font-bold); font-size: var(--font-xs); text-decoration: none; }
+.detailsGrid { display: grid; grid-template-columns: repeat(3, 1fr); gap: var(--spacing-md); }
+.detailBox { display: flex; flex-direction: column; gap: 4px; background-color: var(--bg-secondary); padding: var(--spacing-sm) var(--spacing-md); border-radius: var(--radius-md); }
+.label { font-family: var(--font-medium); font-size: 11px; color: var(--text-muted); text-transform: uppercase; }
+.value { font-family: var(--font-semibold); font-size: var(--font-sm); color: var(--text-primary); }
+@media (max-width: 600px) { .detailsGrid { grid-template-columns: 1fr; } }

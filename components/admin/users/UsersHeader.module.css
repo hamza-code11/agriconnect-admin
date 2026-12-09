@@ -1,0 +1,40 @@
+/* src/components/admin/users/UsersHeader.module.css */
+.header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: var(--spacing-md);
+}
+
+.titleArea h2 {
+  font-family: var(--font-bold);
+  font-size: var(--font-2xl);
+  color: var(--text-primary);
+  margin-bottom: 4px;
+}
+
+.titleArea p {
+  font-family: var(--font-regular);
+  font-size: var(--font-sm);
+  color: var(--text-secondary);
+}
+
+.addBtn {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  background-color: var(--accent-primary);
+  color: #fff;
+  padding: 10px var(--spacing-md);
+  border-radius: var(--radius-full);
+  font-family: var(--font-bold);
+  font-size: var(--font-sm);
+  border: none;
+  cursor: pointer;
+  transition: opacity 0.2s;
+}
+
+.addBtn:hover {
+  opacity: 0.9;
+}

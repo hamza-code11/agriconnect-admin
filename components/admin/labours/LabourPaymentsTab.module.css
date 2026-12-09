@@ -1,0 +1,106 @@
+/* src/components/admin/labours/LabourPaymentsTab.module.css */
+.wrapper { display: flex; flex-direction: column; gap: var(--spacing-md); }
+
+/* Summary */
+.summaryStrip { display: flex; gap: var(--spacing-md); }
+
+.summaryBox {
+  flex: 1;
+  background-color: var(--bg-card);
+  border: 1px solid var(--border-color);
+  border-radius: var(--radius-lg);
+  padding: var(--spacing-md);
+}
+
+.summaryLabel {
+  font-family: var(--font-medium);
+  font-size: 11px;
+  color: var(--text-muted);
+  text-transform: uppercase;
+  margin-bottom: 4px;
+}
+
+.summaryValue { font-family: var(--font-extrabold); font-size: var(--font-xl); color: var(--success); }
+
+.pendingValue { color: var(--warning); }
+
+/* Table */
+.tableWrapper {
+  background-color: var(--bg-card);
+  border: 1px solid var(--border-color);
+  border-radius: var(--radius-lg);
+  overflow: hidden;
+}
+
+.tableHeader {
+  display: grid;
+  grid-template-columns: 1.5fr 1.5fr 1fr 1fr 1fr 0.8fr;
+  gap: var(--spacing-sm);
+  padding: var(--spacing-md);
+  background-color: var(--bg-secondary);
+  border-bottom: 1px solid var(--border-color);
+  font-family: var(--font-bold);
+  font-size: 11px;
+  color: var(--text-muted);
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+}
+
+.tableRow {
+  display: grid;
+  grid-template-columns: 1.5fr 1.5fr 1fr 1fr 1fr 0.8fr;
+  gap: var(--spacing-sm);
+  align-items: center;
+  padding: var(--spacing-md);
+  border-bottom: 1px solid var(--border-light);
+  font-family: var(--font-regular);
+  font-size: var(--font-sm);
+  color: var(--text-primary);
+}
+
+.tableRow:last-child { border-bottom: none; }
+
+.alignRight { text-align: right; }
+
+.farmerCell { display: flex; align-items: center; gap: 8px; }
+
+.farmerAvatar { width: 28px; height: 28px; border-radius: var(--radius-full); object-fit: cover; }
+
+.farmerName { font-family: var(--font-semibold); font-size: var(--font-sm); }
+
+.jobCell { font-family: var(--font-regular); font-size: 12px; color: var(--text-secondary); }
+
+.dateCell { font-family: var(--font-regular); font-size: 12px; color: var(--text-secondary); }
+
+.amountCell { font-family: var(--font-bold); font-size: var(--font-sm); color: var(--accent-primary); }
+
+.methodBadge {
+  display: inline-block;
+  padding: 3px 8px;
+  background-color: var(--bg-secondary);
+  border-radius: var(--radius-sm);
+  font-family: var(--font-medium);
+  font-size: 10px;
+  color: var(--text-secondary);
+}
+
+.status {
+  display: inline-block;
+  padding: 4px 10px;
+  border-radius: var(--radius-full);
+  font-family: var(--font-bold);
+  font-size: 10px;
+  text-transform: uppercase;
+}
+
+.statusPaid { background-color: var(--success-light); color: var(--success); }
+.statusPending { background-color: var(--warning-light); color: var(--warning); }
+.statusFailed { background-color: var(--danger-light); color: var(--danger); }
+
+@media (max-width: 900px) {
+  .tableHeader, .tableRow { grid-template-columns: 1.5fr 1.5fr 1fr 1fr; }
+  .tableHeader > *:nth-child(3),
+  .tableHeader > *:nth-child(4),
+  .tableRow > *:nth-child(3),
+  .tableRow > *:nth-child(4) { display: none; }
+}
