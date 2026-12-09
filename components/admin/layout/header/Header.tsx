@@ -1,17 +1,16 @@
+// src/components/admin/layout/header/Header.tsx
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useState, useRef } from "react";
+import { useAuth } from "@/context/AuthContext";
+import AppImage from "@/components/ui/AppImage"; // AppImage import karein
 import styles from "./Header.module.css";
 
+// Icons
 const Icons = {
   Bell: () => (
     <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
       <path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"></path><path d="M13.73 21a2 2 0 0 1-3.46 0"></path>
-    </svg>
-  ),
-  Search: () => (
-    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
-      <circle cx="11" cy="11" r="8"></circle><line x1="21" y1="21" x2="16.65" y2="16.65"></line>
     </svg>
   ),
   Sun: () => (
@@ -33,6 +32,16 @@ const Icons = {
       <line x1="3" y1="12" x2="21" y2="12"></line><line x1="3" y1="6" x2="21" y2="6"></line><line x1="3" y1="18" x2="21" y2="18"></line>
     </svg>
   ),
+  User: () => (
+    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+      <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"></path><circle cx="12" cy="7" r="4"></circle>
+    </svg>
+  ),
+  Logout: () => (
+    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+      <path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"></path><polyline points="16 17 21 12 16 7"></polyline><line x1="21" y1="12" x2="9" y2="12"></line>
+    </svg>
+  ),
 };
 
 type Props = {
@@ -41,8 +50,12 @@ type Props = {
 };
 
 export default function Header({ title = "Dashboard", onMenuClick }: Props) {
+  const { user, logout } = useAuth();
   const [theme, setTheme] = useState<"light" | "dark">("light");
+  const [isDropdownOpen, setIsDropdownOpen] = useState(false);
+  const dropdownRef = useRef<HTMLDivElement>(null);
 
+  // Theme logic
   useEffect(() => {
     const savedTheme = (localStorage.getItem("theme") as "light" | "dark") || "light";
     setTheme(savedTheme);
@@ -56,6 +69,23 @@ export default function Header({ title = "Dashboard", onMenuClick }: Props) {
     document.documentElement.setAttribute("data-theme", newTheme);
   };
 
+  // Click outside logic to close dropdown
+  useEffect(() => {
+    function handleClickOutside(event: MouseEvent) {
+      if (dropdownRef.current && !dropdownRef.current.contains(event.target as Node)) {
+        setIsDropdownOpen(false);
+      }
+    }
+    document.addEventListener("mousedown", handleClickOutside);
+    return () => document.removeEventListener("mousedown", handleClickOutside);
+  }, []);
+
+  // User Initials for fallback avatar
+  const getInitials = () => {
+    if (!user) return "A";
+    return `${user.first_name?.charAt(0) || ""}${user.last_name?.charAt(0) || ""}`.toUpperCase();
+  };
+
   return (
     <header className={styles.header}>
       <div className={styles.headerLeft}>
@@ -66,11 +96,6 @@ export default function Header({ title = "Dashboard", onMenuClick }: Props) {
       </div>
 
       <div className={styles.headerRight}>
-        <div className={styles.searchContainer}>
-          <Icons.Search />
-          <input type="text" placeholder="Search anything..." className={styles.searchInput} />
-        </div>
-
         <button className={styles.iconBtn} onClick={toggleTheme} title="Toggle Theme">
           {theme === "light" ? <Icons.Moon /> : <Icons.Sun />}
         </button>
@@ -80,12 +105,50 @@ export default function Header({ title = "Dashboard", onMenuClick }: Props) {
           <span className={styles.badge}></span>
         </button>
 
-        <div className={styles.avatarContainer}>
-          <img src="https://i.pravatar.cc/150?img=12" alt="Admin" className={styles.avatarImg} />
-          <div className={styles.userInfo}>
-            <span className={styles.userName}>Ali Raza</span>
-            <span className={styles.userRole}>Super Admin</span>
-          </div>
+        {/* User Dropdown */}
+        <div className={styles.userDropdownWrapper} ref={dropdownRef}>
+          <button 
+            className={styles.avatarContainer} 
+            onClick={() => setIsDropdownOpen(!isDropdownOpen)}
+          >
+            {/* AppImage Component use kiya */}
+            <AppImage
+              src={user?.image}
+              alt="Avatar"
+              className={styles.avatarImage}
+              fallbackText={getInitials()}
+            />
+
+            <div className={styles.userInfo}>
+              <span className={styles.userName}>
+                {user ? `${user.first_name} ${user.last_name || ""}` : "Loading..."}
+              </span>
+              <span className={styles.userRole}>
+                {user?.role === "admin" ? "Super Admin" : user?.role || "User"}
+              </span>
+            </div>
+          </button>
+
+          {/* Dropdown Menu */}
+          {isDropdownOpen && (
+            <div className={styles.dropdownMenu}>
+              <div className={styles.dropdownHeader}>
+                <p className={styles.dropdownName}>
+                  {user ? `${user.first_name} ${user.last_name || ""}` : "User"}
+                </p>
+                <p className={styles.dropdownEmail}>{user?.email || ""}</p>
+              </div>
+              <div className={styles.dropdownDivider} />
+              
+              <a href="/profile" className={styles.dropdownItem} onClick={() => setIsDropdownOpen(false)}>
+                <Icons.User /> My Profile
+              </a>
+              
+              <button onClick={logout} className={styles.dropdownItemLogout}>
+                <Icons.Logout /> Logout
+              </button>
+            </div>
+          )}
         </div>
       </div>
     </header>

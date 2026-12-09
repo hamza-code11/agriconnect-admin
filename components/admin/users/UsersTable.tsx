@@ -2,6 +2,8 @@
 "use client";
 
 import { useState } from "react";
+import AppImage from "@/components/ui/AppImage";
+import { type User, type UserRole } from "@/types/user";
 import styles from "./UsersTable.module.css";
 
 const Icons = {
@@ -33,26 +35,15 @@ const Icons = {
   ),
 };
 
-type UserRole = "Farmer" | "Buyer" | "Labour" | "Machinery";
-export type User = {
-  id: string;
-  name: string;
-  email: string;
-  phone: string;
-  role: UserRole;
-  avatar: string;
-  isActive: boolean;
-  joinedDate: string;
-};
-
 type Props = {
   users: User[];
   onView: (user: User) => void;
   onToggleStatus: (user: User) => void;
   onDelete: (user: User) => void;
+  isActionLoading?: boolean;
 };
 
-export default function UsersTable({ users, onView, onToggleStatus, onDelete }: Props) {
+export default function UsersTable({ users, onView, onToggleStatus, onDelete, isActionLoading }: Props) {
   const [openMenuId, setOpenMenuId] = useState<string | null>(null);
 
   const getRoleStyle = (role: UserRole) => {
@@ -63,6 +54,10 @@ export default function UsersTable({ users, onView, onToggleStatus, onDelete }: 
       case "Machinery": return styles.roleMachinery;
       default: return "";
     }
+  };
+
+  const getInitials = (name: string) => {
+    return name.split(" ").map(n => n[0]).join("").substring(0, 2).toUpperCase();
   };
 
   return (
@@ -83,7 +78,12 @@ export default function UsersTable({ users, onView, onToggleStatus, onDelete }: 
               <tr key={user.id}>
                 <td>
                   <div className={styles.userCell}>
-                    <img src={user.avatar} alt={user.name} className={styles.userAvatar} />
+                    <AppImage 
+                      src={user.avatar} 
+                      alt={user.name} 
+                      className={styles.userAvatar} 
+                      fallbackText={getInitials(user.name)}
+                    />
                     <div className={styles.userInfo}>
                       <span className={styles.userName}>{user.name}</span>
                       <span className={styles.userEmail}>{user.email}</span>
@@ -95,24 +95,24 @@ export default function UsersTable({ users, onView, onToggleStatus, onDelete }: 
                     {user.role}
                   </span>
                 </td>
-                <td className={styles.hideMobile}>{user.phone}</td>
+                <td className={styles.hideMobile}>{user.phone || "-"}</td>
                 <td className={styles.hideMobile}>{user.joinedDate}</td>
                 <td>
                   <div className={styles.actionsCell}>
-                    {/* 👇 Delete Button (Directly in column) */}
                     <button 
                       className={`${styles.menuBtn} ${styles.deleteBtn}`} 
                       onClick={() => onDelete(user)}
+                      disabled={isActionLoading}
                       title="Delete User"
                     >
                       <Icons.Trash />
                     </button>
 
-                    {/* 3 Dots Menu */}
                     <div className={styles.menuWrapper}>
                       <button 
                         className={styles.menuBtn} 
                         onClick={() => setOpenMenuId(openMenuId === user.id ? null : user.id)}
+                        disabled={isActionLoading}
                       >
                         <Icons.Dots />
                       </button>

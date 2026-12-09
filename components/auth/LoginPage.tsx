@@ -2,8 +2,9 @@
 "use client";
 
 import { useState } from "react";
-import { useRouter } from "next/navigation";
-import Link from "next/link";
+import { useAuth } from "@/context/AuthContext";
+import { useToast } from "@/context/ToastContext";
+import { api } from "@/lib/api";
 import styles from "./LoginPage.module.css";
 
 // Icons
@@ -43,36 +44,43 @@ const EyeOffIcon = () => (
 );
 
 export default function LoginPage() {
-  const router = useRouter();
+  const { login } = useAuth();
+  const { showToast } = useToast();
+
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [showPassword, setShowPassword] = useState(false);
   const [isLoading, setIsLoading] = useState(false);
-  const [error, setError] = useState("");
 
-  const handleSubmit = (e: React.FormEvent) => {
+  const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
-    setError("");
 
-    // Validation
     if (!email.trim() || !password.trim()) {
-      setError("Please enter both email and password.");
+      showToast("Please enter both email and password.", "error");
       return;
     }
 
     setIsLoading(true);
 
-    // TODO: Replace with actual API call
-    setTimeout(() => {
-      setIsLoading(false);
-      
-      // Dummy Login Check (for demo purposes)
-      if (email === "admin@agri.com" && password === "admin123") {
-        router.push("/dashboard");
-      } else {
-        setError("Invalid email or password. Try admin@agri.com / admin123");
+    try {
+      const response = await api.post("/login", { email, password });
+      const { token, user } = response.data;
+
+      if (user.role !== "admin") {
+        showToast("Access Denied. Only admins can login here.", "error");
+        setIsLoading(false);
+        return;
       }
-    }, 1200);
+
+      showToast("Login successful! Welcome back.", "success");
+      login(token, user);
+
+    } catch (error: unknown) {
+      const err = error as { response?: { data?: { message?: string } } };
+      showToast(err.response?.data?.message || "Invalid email or password.", "error");
+    } finally {
+      setIsLoading(false);
+    }
   };
 
   return (
@@ -129,9 +137,6 @@ export default function LoginPage() {
             </div>
           </div>
 
-          {/* Error Message */}
-          {error && <div className={styles.errorBox}>{error}</div>}
-
           {/* Submit Button */}
           <button type="submit" className={styles.submitBtn} disabled={isLoading}>
             {isLoading ? (
@@ -144,7 +149,7 @@ export default function LoginPage() {
 
         {/* Footer */}
         <div className={styles.footer}>
-          <span>© {new Date().getFullYear()} AgriAdmin. All rights reserved.</span>
+          <span>© 2025 AgriAdmin. All rights reserved.</span>
         </div>
       </div>
     </div>

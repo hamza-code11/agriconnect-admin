@@ -1,0 +1,120 @@
+/* src/components/ui/Toast.module.css */
+.toastContainer {
+  position: fixed;
+  bottom: 20px; /* Bottom right corner */
+  right: 20px;
+  z-index: 9999;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  pointer-events: none;
+}
+
+.toast {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  min-width: 320px;
+  max-width: 400px;
+  background-color: var(--bg-card);
+  border: 1px solid var(--border-color);
+  border-radius: var(--radius-md);
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
+  pointer-events: all;
+  overflow: hidden; /* Taake progress bar border ke andar rahe */
+  animation: slideIn 0.3s ease-out forwards;
+}
+
+.toast.closing {
+  animation: slideOut 0.3s ease-in forwards;
+}
+
+@keyframes slideIn {
+  from { transform: translateX(120%); opacity: 0; }
+  to { transform: translateX(0); opacity: 1; }
+}
+
+@keyframes slideOut {
+  from { transform: translateX(0); opacity: 1; }
+  to { transform: translateX(120%); opacity: 0; }
+}
+
+/* Inner Content */
+.contentWrapper {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 14px 16px;
+}
+
+.iconWrapper {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+
+/* Colors based on type */
+.success .iconWrapper { color: var(--success); }
+.error .iconWrapper { color: var(--danger); }
+.info .iconWrapper { color: var(--accent-primary); }
+
+.message {
+  flex: 1;
+  font-family: var(--font-medium);
+  font-size: var(--font-sm);
+  color: var(--text-primary);
+}
+
+.closeBtn {
+  background: transparent;
+  border: none;
+  color: var(--text-muted);
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 4px;
+  border-radius: var(--radius-sm);
+  transition: background-color 0.2s;
+}
+
+.closeBtn:hover {
+  background-color: var(--bg-secondary);
+  color: var(--text-primary);
+}
+
+/* ==============================
+   Progress Bar Animation
+   ============================== */
+.progressBarWrapper {
+  width: 100%;
+  height: 4px;
+  background-color: var(--bg-secondary);
+}
+
+.progressBar {
+  height: 100%;
+  width: 100%;
+  transform-origin: left;
+  animation-name: shrinkWidth;
+  animation-timing-function: linear;
+  animation-fill-mode: forwards;
+}
+
+/* Success Progress */
+.success .progressBar { background-color: var(--success); }
+/* Error Progress */
+.error .progressBar { background-color: var(--danger); }
+/* Info Progress */
+.info .progressBar { background-color: var(--accent-primary); }
+
+@keyframes shrinkWidth {
+  from { transform: scaleX(1); }
+  to { transform: scaleX(0); }
+}
+
+@media (max-width: 480px) {
+  .toastContainer { left: 20px; right: 20px; bottom: 20px; }
+  .toast { min-width: 100%; max-width: 100%; }
+}

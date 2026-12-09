@@ -1,39 +1,33 @@
-/* src/components/admin/header/Header.module.css */
+/* src/components/admin/layout/header/Header.module.css */
 .header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 0 var(--spacing-lg);
   height: 72px;
   background-color: var(--bg-card);
   border-bottom: 1px solid var(--border-color);
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  padding: 0 var(--spacing-lg);
-  flex-shrink: 0;
+  position: sticky;
+  top: 0;
+  z-index: 40;
 }
 
-.headerLeft {
-  display: flex;
-  align-items: center;
-  gap: var(--spacing-md);
-}
+.headerLeft { display: flex; align-items: center; gap: var(--spacing-md); }
 
 .menuToggleBtn {
   display: none;
   background: transparent;
   border: none;
-  color: var(--text-primary);
+  color: var(--text-secondary);
   cursor: pointer;
   padding: 4px;
-  border-radius: var(--radius-sm);
-}
-
-.menuToggleBtn:hover {
-  background-color: var(--bg-secondary);
 }
 
 .headerTitle {
   font-family: var(--font-bold);
   font-size: var(--font-xl);
   color: var(--text-primary);
+  margin: 0;
 }
 
 .headerRight {
@@ -42,107 +36,185 @@
   gap: var(--spacing-md);
 }
 
-.searchContainer {
-  display: flex;
-  align-items: center;
-  gap: var(--spacing-sm);
-  background-color: var(--bg-input);
-  border: 1px solid var(--border-color);
-  border-radius: var(--radius-full);
-  padding: 8px var(--spacing-md);
-  width: 300px;
-}
-
-.searchInput {
-  border: none;
-  background: transparent;
-  outline: none;
-  color: var(--text-primary);
-  font-family: var(--font-regular);
-  font-size: var(--font-sm);
-  flex: 1;
-}
-
-.searchInput::placeholder {
-  color: var(--text-muted);
-}
-
 .iconBtn {
+  position: relative;
   width: 40px;
   height: 40px;
   border-radius: var(--radius-full);
+  background-color: var(--bg-secondary);
+  border: none;
+  color: var(--text-secondary);
   display: flex;
   align-items: center;
   justify-content: center;
-  background-color: var(--bg-secondary);
-  color: var(--text-secondary);
-  transition: all 0.2s ease;
-  position: relative;
-  border: none;
   cursor: pointer;
+  transition: all 0.2s;
 }
 
 .iconBtn:hover {
-  background-color: var(--border-color);
+  background-color: var(--accent-ultra-light);
   color: var(--accent-primary);
 }
 
 .badge {
   position: absolute;
-  top: 6px;
-  right: 6px;
+  top: 8px;
+  right: 10px;
   width: 8px;
   height: 8px;
-  border-radius: 50%;
   background-color: var(--danger);
+  border-radius: var(--radius-full);
   border: 2px solid var(--bg-card);
+}
+
+/* Dropdown Wrapper */
+.userDropdownWrapper {
+  position: relative;
+  display: flex;
+  align-items: center;
 }
 
 .avatarContainer {
   display: flex;
   align-items: center;
   gap: var(--spacing-sm);
-  padding-left: var(--spacing-md);
-  border-left: 1px solid var(--border-color);
+  background: transparent;
+  border: none;
+  cursor: pointer;
+  padding: 4px;
+  border-radius: var(--radius-md);
+  transition: background-color 0.2s;
 }
 
-.avatarImg {
-  width: 36px;
-  height: 36px;
+.avatarContainer:hover {
+  background-color: var(--bg-secondary);
+}
+
+/* AppImage ki class (Image aur Fallback dono ke liye) */
+.avatarImage {
+  width: 40px;
+  height: 40px;
   border-radius: var(--radius-full);
   object-fit: cover;
+  flex-shrink: 0;
+  font-size: var(--font-md);
 }
 
 .userInfo {
   display: flex;
   flex-direction: column;
+  align-items: flex-start;
+  gap: 2px;
 }
 
 .userName {
-  font-family: var(--font-bold);
+  font-family: var(--font-semibold);
   font-size: var(--font-sm);
   color: var(--text-primary);
+  line-height: 1.2;
 }
 
 .userRole {
   font-family: var(--font-regular);
-  font-size: 11px;
+  font-size: var(--font-xs);
   color: var(--text-muted);
+  text-transform: capitalize;
 }
 
+/* Dropdown Menu */
+.dropdownMenu {
+  position: absolute;
+  top: calc(100% + 8px);
+  right: 0;
+  width: 220px;
+  background-color: var(--bg-card);
+  border: 1px solid var(--border-color);
+  border-radius: var(--radius-lg);
+  box-shadow: 0 4px 20px rgba(0, 0, 0, 0.08);
+  padding: var(--spacing-xs);
+  display: flex;
+  flex-direction: column;
+  animation: fadeIn 0.2s ease-out;
+  z-index: 100;
+}
+
+@keyframes fadeIn {
+  from { opacity: 0; transform: translateY(-5px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+.dropdownHeader {
+  padding: var(--spacing-sm) var(--spacing-md);
+}
+
+.dropdownName {
+  font-family: var(--font-bold);
+  font-size: var(--font-sm);
+  color: var(--text-primary);
+  margin: 0 0 2px 0;
+}
+
+.dropdownEmail {
+  font-family: var(--font-regular);
+  font-size: var(--font-xs);
+  color: var(--text-muted);
+  margin: 0;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.dropdownDivider {
+  height: 1px;
+  background-color: var(--border-light);
+  margin: var(--spacing-xs) 0;
+}
+
+.dropdownItem {
+  display: flex;
+  align-items: center;
+  gap: var(--spacing-sm);
+  padding: 10px var(--spacing-md);
+  font-family: var(--font-medium);
+  font-size: var(--font-sm);
+  color: var(--text-secondary);
+  text-decoration: none;
+  border-radius: var(--radius-md);
+  transition: background-color 0.2s;
+}
+
+.dropdownItem:hover {
+  background-color: var(--bg-secondary);
+  color: var(--text-primary);
+}
+
+.dropdownItemLogout {
+  display: flex;
+  align-items: center;
+  gap: var(--spacing-sm);
+  padding: 10px var(--spacing-md);
+  font-family: var(--font-medium);
+  font-size: var(--font-sm);
+  color: var(--danger);
+  background: transparent;
+  border: none;
+  width: 100%;
+  text-align: left;
+  cursor: pointer;
+  border-radius: var(--radius-md);
+  transition: background-color 0.2s;
+}
+
+.dropdownItemLogout:hover {
+  background-color: var(--danger-light);
+}
+
+/* Responsive */
 @media (max-width: 1024px) {
-  .menuToggleBtn {
-    display: flex;
-    align-items: center;
-    justify-content: center;
-  }
-  .header {
-    padding: 0 var(--spacing-md);
-  }
-  .searchContainer {
-    display: none;
-  }
-  .userInfo {
-    display: none;
-  }
+  .menuToggleBtn { display: flex; }
+}
+
+@media (max-width: 640px) {
+  .userInfo { display: none; }
+  .header { padding: 0 var(--spacing-md); }
 }

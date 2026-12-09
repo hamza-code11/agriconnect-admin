@@ -1,6 +1,9 @@
 // src/components/admin/users/UsersFilters.tsx
 "use client";
 
+import { useState, useEffect } from "react";
+import { type UserRoleFilter } from "@/types/user";
+import { useDebounce } from "@/hooks/useDebounce";
 import styles from "./UsersFilters.module.css";
 
 const SearchIcon = () => (
@@ -8,8 +11,6 @@ const SearchIcon = () => (
     <circle cx="11" cy="11" r="8"></circle><line x1="21" y1="21" x2="16.65" y2="16.65"></line>
   </svg>
 );
-
-type UserRoleFilter = "All" | "Farmer" | "Buyer" | "Labour" | "Machinery";
 
 type Props = {
   searchQuery: string;
@@ -33,25 +34,31 @@ export default function UsersFilters({
   onRoleFilterChange,
 }: Props) {
   
+  const [inputValue, setInputValue] = useState(searchQuery);
+  
+  // 500ms delay (User ke rukne ka intezar)
+  const debouncedSearch = useDebounce(inputValue, 500);
+
+  // Jab debounced value change ho, tab parent (hook) ko update karein
+  useEffect(() => {
+    onSearchChange(debouncedSearch);
+  }, [debouncedSearch, onSearchChange]);
+
   const ROLES: UserRoleFilter[] = ["All", "Farmer", "Buyer", "Labour", "Machinery"];
 
   return (
     <div className={styles.wrapper}>
-      {/* Top Row: Search */}
       <div className={styles.searchBox}>
         <SearchIcon />
         <input
           type="text"
           placeholder="Search by name or email..."
-          value={searchQuery}
-          onChange={(e) => onSearchChange(e.target.value)}
+          value={inputValue} // Yahan local state use ho rahi hai
+          onChange={(e) => setInputValue(e.target.value)}
         />
       </div>
 
-      {/* Bottom Row: Tabs + Roles */}
       <div className={styles.filterRow}>
-        
-        {/* Tabs (Active/Suspended) */}
         <div className={styles.tabs}>
           <button
             className={`${styles.tab} ${activeTab === "active" ? styles.tabActive : ""}`}
@@ -67,7 +74,6 @@ export default function UsersFilters({
           </button>
         </div>
 
-        {/* Right Side: Role Filters */}
         <div className={styles.rolesContainer}>
           {ROLES.map((role) => (
             <button
@@ -79,7 +85,6 @@ export default function UsersFilters({
             </button>
           ))}
         </div>
-
       </div>
     </div>
   );

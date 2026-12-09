@@ -14,9 +14,9 @@ export default function UsersHeader() {
         <h2>Users Management</h2>
         <p>Manage all users (Farmers, Buyers, Labour, Machinery Owners) in one place.</p>
       </div>
-      <button className={styles.addBtn}>
+      {/* <button className={styles.addBtn}>
         <PlusIcon /> Add User
-      </button>
+      </button> */}
     </div>
   );
 }

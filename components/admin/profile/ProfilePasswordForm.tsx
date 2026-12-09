@@ -1,47 +1,52 @@
-// src/components/admin/profile/ProfilePasswordForm.tsx
 "use client";
 
 import { useState } from "react";
+import { useToast } from "@/context/ToastContext";
+import { api } from "@/lib/api";
 import styles from "./ProfilePasswordForm.module.css";
 
 export default function ProfilePasswordForm() {
+  const { showToast } = useToast();
+  
   const [currentPassword, setCurrentPassword] = useState("");
   const [newPassword, setNewPassword] = useState("");
   const [confirmPassword, setConfirmPassword] = useState("");
   const [isSaving, setIsSaving] = useState(false);
-  const [message, setMessage] = useState({ type: "", text: "" });
 
-  const handleSubmit = (e: React.FormEvent) => {
+  const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
-    setMessage({ type: "", text: "" });
 
-    // Validations
     if (!currentPassword || !newPassword || !confirmPassword) {
-      setMessage({ type: "error", text: "All fields are required." });
+      showToast("All fields are required.", "error");
       return;
     }
-    if (newPassword.length < 6) {
-      setMessage({ type: "error", text: "New password must be at least 6 characters." });
+    if (newPassword.length < 8) {
+      showToast("New password must be at least 8 characters.", "error");
       return;
     }
     if (newPassword !== confirmPassword) {
-      setMessage({ type: "error", text: "New password and confirm password do not match." });
-      return;
-    }
-    if (newPassword === currentPassword) {
-      setMessage({ type: "error", text: "New password cannot be the same as the current password." });
+      showToast("New passwords do not match.", "error");
       return;
     }
 
     setIsSaving(true);
-    // TODO: API Call to update password
-    setTimeout(() => {
-      setIsSaving(false);
-      setMessage({ type: "success", text: "Password changed successfully!" });
+    try {
+      await api.put("/change-password", {
+        current_password: currentPassword,
+        password: newPassword,
+        password_confirmation: confirmPassword,
+      });
+
+      showToast("Password updated successfully!", "success");
       setCurrentPassword("");
       setNewPassword("");
       setConfirmPassword("");
-    }, 1000);
+    } catch (error: unknown) {
+      const err = error as { response?: { data?: { message?: string } } };
+      showToast(err.response?.data?.message || "Failed to update password.", "error");
+    } finally {
+      setIsSaving(false);
+    }
   };
 
   return (
@@ -70,7 +75,7 @@ export default function ProfilePasswordForm() {
               type="password"
               value={newPassword}
               onChange={(e) => setNewPassword(e.target.value)}
-              placeholder="Min. 6 characters"
+              placeholder="Min. 8 characters"
               className={styles.input}
             />
           </div>
@@ -85,12 +90,6 @@ export default function ProfilePasswordForm() {
             />
           </div>
         </div>
-
-        {message.text && (
-          <div className={`${styles.message} ${message.type === "success" ? styles.success : styles.error}`}>
-            {message.text}
-          </div>
-        )}
 
         <div className={styles.actions}>
           <button type="submit" className={styles.saveBtn} disabled={isSaving}>

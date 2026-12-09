@@ -1,6 +1,8 @@
 // src/components/admin/dashboard/StatsGrid.tsx
 "use client";
 
+import { useDashboardStats } from "@/hooks/useDashboardStats";
+import StatsGridSkeleton from "@/components/admin/skeletons/dashboard/StatsGridSkeleton";
 import styles from "./StatsGrid.module.css";
 
 const Icons = {
@@ -31,16 +33,22 @@ const Icons = {
 };
 
 export default function StatsGrid() {
-  const stats = [
-    { title: "Total Farmers", value: "1,248", icon: Icons.Farmers },
-    { title: "Total Buyers", value: "856", icon: Icons.Buyers },
-    { title: "Total Labours", value: "432", icon: Icons.Labours },
-    { title: "Machinery Listed", value: "112", icon: Icons.Machinery },
+  const { stats, isLoading } = useDashboardStats();
+
+  if (isLoading || !stats) {
+    return <StatsGridSkeleton />;
+  }
+
+  const statsData = [
+    { title: "Total Farmers", value: stats.farmers.toLocaleString(), icon: Icons.Farmers },
+    { title: "Total Buyers", value: stats.buyers.toLocaleString(), icon: Icons.Buyers },
+    { title: "Total Labours", value: stats.labours.toLocaleString(), icon: Icons.Labours },
+    { title: "Machinery Listed", value: stats.machinery.toLocaleString(), icon: Icons.Machinery },
   ];
 
   return (
     <div className={styles.statsGrid}>
-      {stats.map((stat, idx) => {
+      {statsData.map((stat, idx) => {
         const StatIcon = stat.icon;
         return (
           <div key={idx} className={styles.statCard}>

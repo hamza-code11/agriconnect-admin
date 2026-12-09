@@ -1,5 +1,8 @@
 // src/app/layout.tsx
 import "./globals.css";
+import { AuthProvider } from "@/context/AuthContext";
+import { ToastProvider } from "@/context/ToastContext";
+import QueryProvider from "@/providers/QueryProvider";
 
 export const metadata = {
   title: "AgriConnect Admin",
@@ -31,7 +34,15 @@ export default function RootLayout({
           }}
         />
       </head>
-      <body>{children}</body>
+      <body>
+        <QueryProvider>
+          <AuthProvider>
+            <ToastProvider>
+              {children}
+            </ToastProvider>
+          </AuthProvider>
+        </QueryProvider>
+      </body>
     </html>
   );
 }
