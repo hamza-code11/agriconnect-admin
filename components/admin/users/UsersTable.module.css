@@ -112,3 +112,68 @@
 @media (max-width: 768px) {
   .hideMobile { display: none; }
 }
+
+
+/* Approve/Reject Buttons */
+.approveBtn {
+  color: var(--success);
+}
+.approveBtn:hover {
+  color: var(--success);
+  background-color: var(--success-light);
+  border-color: var(--success);
+}
+
+.rejectBtn {
+  color: var(--danger);
+}
+.rejectBtn:hover {
+  color: var(--danger);
+  background-color: var(--danger-light);
+  border-color: var(--danger);
+}
+
+
+
+
+
+/* Status Badge Styling */
+.statusBadge {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 6px 10px;
+  border-radius: var(--radius-full);
+  font-family: var(--font-medium);
+  font-size: 11px;
+  text-transform: uppercase;
+  white-space: nowrap;
+}
+
+.statusDot {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+}
+
+/* Active Status */
+.statusActive {
+  background-color: var(--success-light);
+  color: var(--success);
+}
+.statusActive .statusDot {
+  background-color: var(--success);
+}
+
+/* Suspended Status */
+.statusSuspended {
+  background-color: var(--danger-light);
+  color: var(--danger);
+}
+.statusSuspended .statusDot {
+  background-color: var(--danger);
+}
+
+
+
+

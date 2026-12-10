@@ -1,4 +1,3 @@
-// src/components/admin/users/UsersTable.tsx
 "use client";
 
 import { useState } from "react";
@@ -40,14 +39,15 @@ type Props = {
   onView: (user: User) => void;
   onToggleStatus: (user: User) => void;
   onDelete: (user: User) => void;
+  onApproval: (user: User, status: "approved" | "rejected") => void;
   isActionLoading?: boolean;
 };
 
-export default function UsersTable({ users, onView, onToggleStatus, onDelete, isActionLoading }: Props) {
+export default function UsersTable({ users, onView, onToggleStatus, onDelete, onApproval, isActionLoading }: Props) {
   const [openMenuId, setOpenMenuId] = useState<string | null>(null);
 
   const getRoleStyle = (role: UserRole) => {
-    switch(role) {
+    switch (role) {
       case "Farmer": return styles.roleFarmer;
       case "Buyer": return styles.roleBuyer;
       case "Labour": return styles.roleLabour;
@@ -67,8 +67,10 @@ export default function UsersTable({ users, onView, onToggleStatus, onDelete, is
           <tr>
             <th>User</th>
             <th>Role</th>
+
             <th className={styles.hideMobile}>Phone</th>
             <th className={styles.hideMobile}>Joined</th>
+            <th>Status</th>
             <th style={{ textAlign: "right" }}>Actions</th>
           </tr>
         </thead>
@@ -78,10 +80,10 @@ export default function UsersTable({ users, onView, onToggleStatus, onDelete, is
               <tr key={user.id}>
                 <td>
                   <div className={styles.userCell}>
-                    <AppImage 
-                      src={user.avatar} 
-                      alt={user.name} 
-                      className={styles.userAvatar} 
+                    <AppImage
+                      src={user.avatar}
+                      alt={user.name}
+                      className={styles.userAvatar}
                       fallbackText={getInitials(user.name)}
                     />
                     <div className={styles.userInfo}>
@@ -95,22 +97,53 @@ export default function UsersTable({ users, onView, onToggleStatus, onDelete, is
                     {user.role}
                   </span>
                 </td>
+
+
+
+
                 <td className={styles.hideMobile}>{user.phone || "-"}</td>
                 <td className={styles.hideMobile}>{user.joinedDate}</td>
                 <td>
+                  <span className={`${styles.statusBadge} ${user.isActive ? styles.statusActive : styles.statusSuspended}`}>
+                    <span className={styles.statusDot} />
+                    {user.isActive ? "Active" : "Suspended"}
+                  </span>
+                </td>
+                <td>
                   <div className={styles.actionsCell}>
-                    <button 
-                      className={`${styles.menuBtn} ${styles.deleteBtn}`} 
-                      onClick={() => onDelete(user)}
-                      disabled={isActionLoading}
-                      title="Delete User"
-                    >
-                      <Icons.Trash />
-                    </button>
+                    {user.status === "pending" ? (
+                      <>
+                        <button
+                          className={`${styles.menuBtn} ${styles.approveBtn}`}
+                          onClick={() => onApproval(user, "approved")}
+                          disabled={isActionLoading}
+                          title="Approve"
+                        >
+                          <Icons.Check />
+                        </button>
+                        <button
+                          className={`${styles.menuBtn} ${styles.rejectBtn}`}
+                          onClick={() => onApproval(user, "rejected")}
+                          disabled={isActionLoading}
+                          title="Reject"
+                        >
+                          <Icons.Ban />
+                        </button>
+                      </>
+                    ) : (
+                      <button
+                        className={`${styles.menuBtn} ${styles.deleteBtn}`}
+                        onClick={() => onDelete(user)}
+                        disabled={isActionLoading}
+                        title="Delete User"
+                      >
+                        <Icons.Trash />
+                      </button>
+                    )}
 
                     <div className={styles.menuWrapper}>
-                      <button 
-                        className={styles.menuBtn} 
+                      <button
+                        className={styles.menuBtn}
                         onClick={() => setOpenMenuId(openMenuId === user.id ? null : user.id)}
                         disabled={isActionLoading}
                       >
@@ -118,18 +151,36 @@ export default function UsersTable({ users, onView, onToggleStatus, onDelete, is
                       </button>
                       {openMenuId === user.id && (
                         <div className={styles.dropdown}>
-                          <button 
-                            className={styles.dropdownItem} 
+                          <button
+                            className={styles.dropdownItem}
                             onClick={() => { onView(user); setOpenMenuId(null); }}
                           >
                             <Icons.Eye /> View
                           </button>
-                          <button 
-                            className={`${styles.dropdownItem} ${user.isActive ? styles.dropdownItemDanger : ""}`}
-                            onClick={() => { onToggleStatus(user); setOpenMenuId(null); }}
-                          >
-                            {user.isActive ? <><Icons.Ban /> Suspend</> : <><Icons.Check /> Activate</>}
-                          </button>
+                          {user.status === "approved" && (
+                            <button
+                              className={`${styles.dropdownItem} ${user.isActive ? styles.dropdownItemDanger : ""}`}
+                              onClick={() => { onToggleStatus(user); setOpenMenuId(null); }}
+                            >
+                              {user.isActive ? <><Icons.Ban /> Suspend</> : <><Icons.Check /> Activate</>}
+                            </button>
+                          )}
+                          {user.status === "pending" && (
+                            <>
+                              <button
+                                className={styles.dropdownItem}
+                                onClick={() => { onApproval(user, "approved"); setOpenMenuId(null); }}
+                              >
+                                <Icons.Check /> Approve
+                              </button>
+                              <button
+                                className={`${styles.dropdownItem} ${styles.dropdownItemDanger}`}
+                                onClick={() => { onApproval(user, "rejected"); setOpenMenuId(null); }}
+                              >
+                                <Icons.Ban /> Reject
+                              </button>
+                            </>
+                          )}
                         </div>
                       )}
                     </div>
@@ -139,7 +190,7 @@ export default function UsersTable({ users, onView, onToggleStatus, onDelete, is
             ))
           ) : (
             <tr>
-              <td colSpan={5} className={styles.emptyState}>No users found.</td>
+              <td colSpan={6} className={styles.emptyState}>No users found.</td>
             </tr>
           )}
         </tbody>

@@ -20,4 +20,10 @@ export const userService = {
     const response = await api.patch(`/admin/users/${id}/toggle-status`);
     return response.data;
   },
+  // Toggle user status (active/rejected)
+  updateUserStatus: async (id: string, status: "approved" | "rejected"): Promise<{ message: string; status: string }> => {
+    const response = await api.patch(`/admin/users/${id}/status`, { status });
+    return response.data;
+  },
 };
+

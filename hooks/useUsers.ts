@@ -21,11 +21,12 @@ export function useUsers() {
 
   const [currentPage, setCurrentPage] = useState(1);
   const [searchQuery, setSearchQuery] = useState("");
-  const [activeTab, setActiveTab] = useState<"active" | "suspended">("active");
+  const [activeTab, setActiveTab] = useState<"pending" | "approved" | "rejected">("approved"); 
+  const [availabilityTab, setAvailabilityTab] = useState<"active" | "suspended" | "all">("all");
   const [roleFilter, setRoleFilter] = useState<UserRoleFilter>("All");
 
   const { data, isLoading, isFetching, error } = useQuery({
-    queryKey: ["users", { currentPage, searchQuery, roleFilter, activeTab }],
+    queryKey: ["users", { currentPage, searchQuery, roleFilter, activeTab, availabilityTab }],
     queryFn: () =>
       userService.getUsers({
         page: currentPage,
@@ -33,10 +34,16 @@ export function useUsers() {
         search: searchQuery,
         role: roleFilter === "All" ? undefined : roleFilter,
         status: activeTab,
+        availability: availabilityTab === "all" ? undefined : availabilityTab,
       }),
-    placeholderData: keepPreviousData, // page/tab badalte waqt purana data dikhta rahe
+    placeholderData: keepPreviousData,
     staleTime: 60 * 1000,
   });
+
+  const updateAvailability = useCallback((tab: "active" | "suspended" | "all") => {
+    setAvailabilityTab(tab);
+    setCurrentPage(1);
+  }, []);
 
   useEffect(() => {
     if (error) {
@@ -80,12 +87,27 @@ export function useUsers() {
       showToast(error.response?.data?.message || "Failed to update status.", "error"),
   });
 
+  const approvalMutation = useMutation({
+    mutationFn: ({ id, status }: { id: string; status: "approved" | "rejected" }) => 
+      userService.updateUserStatus(id, status),
+    onSuccess: (res) => {
+      showToast(res.message || "User status updated successfully.", "success");
+      invalidateAll();
+    },
+    onError: (error: any) =>
+      showToast(error.response?.data?.message || "Failed to update user status.", "error"),
+  });
+
   const handleDelete = (user: User) => {
     if (!window.confirm(`Are you sure you want to delete ${user.name}?`)) return;
     deleteMutation.mutate(user.id);
   };
 
   const handleToggleStatus = (user: User) => toggleMutation.mutate(user.id);
+  
+  const handleApproval = (user: User, status: "approved" | "rejected") => {
+    approvalMutation.mutate({ id: user.id, status });
+  };
 
   const updateSearch = useCallback((query: string) => {
     setSearchQuery(query);
@@ -97,7 +119,7 @@ export function useUsers() {
     setCurrentPage(1);
   }, []);
 
-  const updateTab = useCallback((tab: "active" | "suspended") => {
+  const updateTab = useCallback((tab: "pending" | "approved" | "rejected") => {
     setActiveTab(tab);
     setCurrentPage(1);
   }, []);
@@ -106,11 +128,19 @@ export function useUsers() {
     users,
     isLoading,
     isFetching,
-    isActionLoading: deleteMutation.isPending || toggleMutation.isPending,
+    isActionLoading: deleteMutation.isPending || toggleMutation.isPending || approvalMutation.isPending,
     totalPages: data?.last_page ?? 1,
     totalItems: data?.total ?? 0,
+    
+    pendingCount: data?.pending_count ?? 0,
+    approvedCount: data?.approved_count ?? 0,
+    rejectedCount: data?.rejected_count ?? 0,
+
+    availabilityTab,
+    updateAvailability,
     activeCount: data?.active_count ?? 0,
     suspendedCount: data?.suspended_count ?? 0,
+    
     currentPage,
     setCurrentPage,
     searchQuery,
@@ -121,5 +151,6 @@ export function useUsers() {
     updateRole,
     handleDelete,
     handleToggleStatus,
+    handleApproval,
   };
 }

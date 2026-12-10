@@ -1,6 +1,3 @@
-// src/components/admin/users/UsersFilters.tsx
-"use client";
-
 import { useState, useEffect } from "react";
 import { type UserRoleFilter } from "@/types/user";
 import { useDebounce } from "@/hooks/useDebounce";
@@ -15,10 +12,20 @@ const SearchIcon = () => (
 type Props = {
   searchQuery: string;
   onSearchChange: (v: string) => void;
-  activeTab: "active" | "suspended";
-  onTabChange: (tab: "active" | "suspended") => void;
+  
+  // Status Tabs (Pending, Approved, Rejected)
+  activeTab: "pending" | "approved" | "rejected";
+  onTabChange: (tab: "pending" | "approved" | "rejected") => void;
+  pendingCount: number;
+  approvedCount: number;
+  rejectedCount: number;
+
+  // Availability Tabs (Active, Suspended)
+  availabilityTab: "active" | "suspended" | "all";
+  onAvailabilityChange: (tab: "active" | "suspended" | "all") => void;
   activeCount: number;
   suspendedCount: number;
+
   roleFilter: UserRoleFilter;
   onRoleFilterChange: (role: UserRoleFilter) => void;
 };
@@ -28,6 +35,11 @@ export default function UsersFilters({
   onSearchChange, 
   activeTab, 
   onTabChange,
+  pendingCount,
+  approvedCount,
+  rejectedCount,
+  availabilityTab,
+  onAvailabilityChange,
   activeCount,
   suspendedCount,
   roleFilter,
@@ -35,11 +47,8 @@ export default function UsersFilters({
 }: Props) {
   
   const [inputValue, setInputValue] = useState(searchQuery);
-  
-  // 500ms delay (User ke rukne ka intezar)
   const debouncedSearch = useDebounce(inputValue, 500);
 
-  // Jab debounced value change ho, tab parent (hook) ko update karein
   useEffect(() => {
     onSearchChange(debouncedSearch);
   }, [debouncedSearch, onSearchChange]);
@@ -53,37 +62,78 @@ export default function UsersFilters({
         <input
           type="text"
           placeholder="Search by name or email..."
-          value={inputValue} // Yahan local state use ho rahi hai
+          value={inputValue}
           onChange={(e) => setInputValue(e.target.value)}
         />
       </div>
 
+      {/* Main Filters Row */}
       <div className={styles.filterRow}>
+        
+        {/* Left Side: Status Tabs (Pending, Approved, Rejected) */}
         <div className={styles.tabs}>
           <button
-            className={`${styles.tab} ${activeTab === "active" ? styles.tabActive : ""}`}
-            onClick={() => onTabChange("active")}
+            className={`${styles.tab} ${activeTab === "pending" ? styles.tabActive : ""}`}
+            onClick={() => onTabChange("pending")}
           >
-            Active <span className={styles.count}>{activeCount}</span>
+            Pending <span className={styles.count}>{pendingCount}</span>
           </button>
           <button
-            className={`${styles.tab} ${activeTab === "suspended" ? styles.tabActive : ""}`}
-            onClick={() => onTabChange("suspended")}
+            className={`${styles.tab} ${activeTab === "approved" ? styles.tabActive : ""}`}
+            onClick={() => onTabChange("approved")}
           >
-            Suspended <span className={styles.count}>{suspendedCount}</span>
+            Approved <span className={styles.count}>{approvedCount}</span>
+          </button>
+          <button
+            className={`${styles.tab} ${activeTab === "rejected" ? styles.tabActive : ""}`}
+            onClick={() => onTabChange("rejected")}
+          >
+            Rejected <span className={styles.count}>{rejectedCount}</span>
           </button>
         </div>
 
-        <div className={styles.rolesContainer}>
-          {ROLES.map((role) => (
+        {/* Right Side: Availability (Active, Suspended) + Roles */}
+        <div style={{ display: "flex", alignItems: "center", gap: "20px", flexWrap: "wrap" }}>
+          
+          {/* Availability Filter */}
+          <div style={{ display: "flex", alignItems: "center", gap: "8px" }}>
+            <span style={{ fontSize: "12px", color: "var(--text-muted)", fontWeight: 600 }}>STATUS:</span>
             <button
-              key={role}
-              className={`${styles.roleChip} ${roleFilter === role ? styles.roleChipActive : ""}`}
-              onClick={() => onRoleFilterChange(role)}
+              className={`${styles.roleChip} ${availabilityTab === "all" ? styles.roleChipActive : ""}`}
+              onClick={() => onAvailabilityChange("all")}
             >
-              {role}
+              All
             </button>
-          ))}
+            <button
+              className={`${styles.roleChip} ${availabilityTab === "active" ? styles.roleChipActive : ""}`}
+              onClick={() => onAvailabilityChange("active")}
+            >
+              Active ({activeCount})
+            </button>
+            <button
+              className={`${styles.roleChip} ${availabilityTab === "suspended" ? styles.roleChipActive : ""}`}
+              onClick={() => onAvailabilityChange("suspended")}
+            >
+              Suspended ({suspendedCount})
+            </button>
+          </div>
+
+          {/* Divider */}
+          <div style={{ width: "1px", height: "20px", backgroundColor: "var(--border-color)" }} />
+
+          {/* Role Filter */}
+          <div className={styles.rolesContainer}>
+            {ROLES.map((role) => (
+              <button
+                key={role}
+                className={`${styles.roleChip} ${roleFilter === role ? styles.roleChipActive : ""}`}
+                onClick={() => onRoleFilterChange(role)}
+              >
+                {role}
+              </button>
+            ))}
+          </div>
+
         </div>
       </div>
     </div>

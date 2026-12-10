@@ -1,4 +1,3 @@
-// src/components/admin/users/UsersPage.tsx
 "use client";
 
 import { useState } from "react";
@@ -9,7 +8,7 @@ import UsersHeader from "./UsersHeader";
 import UsersFilters from "./UsersFilters";
 import UsersTable from "./UsersTable";
 import ViewUserModal from "./ViewUserModal";
-import UsersSkeleton from "@/components/admin/skeletons/users/UsersSkeleton"; // Skeleton Import kiya
+import UsersSkeleton from "@/components/admin/skeletons/users/UsersSkeleton";
 import styles from "./UsersPage.module.css";
 
 export default function UsersPage() {
@@ -19,6 +18,9 @@ export default function UsersPage() {
     isActionLoading,
     totalPages,
     totalItems,
+    pendingCount,
+    approvedCount,
+    rejectedCount,
     currentPage,
     setCurrentPage,
     searchQuery,
@@ -27,15 +29,17 @@ export default function UsersPage() {
     updateTab,
     roleFilter,
     updateRole,
-    activeCount,
-    suspendedCount,
     handleDelete,
     handleToggleStatus,
+    handleApproval,
+    activeCount,
+    suspendedCount,
+    availabilityTab,
+    updateAvailability,
   } = useUsers();
 
   const [selectedUser, setSelectedUser] = useState<User | null>(null);
 
-  // Jab API se data load ho raha ho, toh poora skeleton dikhayein
   if (isLoading) {
     return (
       <div className={styles.container}>
@@ -44,35 +48,36 @@ export default function UsersPage() {
     );
   }
 
-    return (
+  return (
     <div className={styles.container}>
       <UsersHeader />
-      
-      <UsersFilters 
+
+      <UsersFilters
         searchQuery={searchQuery}
         onSearchChange={updateSearch}
         activeTab={activeTab}
         onTabChange={updateTab}
-        activeCount={activeCount}
-        suspendedCount={suspendedCount}
+        pendingCount={pendingCount}
+        approvedCount={approvedCount}
+        rejectedCount={rejectedCount}
         roleFilter={roleFilter}
         onRoleFilterChange={updateRole}
+        availabilityTab={availabilityTab}
+        onAvailabilityChange={updateAvailability}
+        activeCount={activeCount}
+        suspendedCount={suspendedCount}
       />
 
-      {/* Yahan humne condition lagai hai */}
-      {isLoading ? (
-        <UsersSkeleton /> // Ya sirf <UsersTableSkeleton /> agar aapne wo alag import kiya hai
-      ) : (
-        <UsersTable 
-          users={users} 
-          onView={setSelectedUser}
-          onToggleStatus={handleToggleStatus}
-          onDelete={handleDelete}
-          isActionLoading={isActionLoading}
-        />
-      )}
+      <UsersTable
+        users={users}
+        onView={setSelectedUser}
+        onToggleStatus={handleToggleStatus}
+        onDelete={handleDelete}
+        onApproval={handleApproval} // Naya prop
+        isActionLoading={isActionLoading}
+      />
 
-      {!isLoading && totalPages > 0 && (
+      {totalPages > 0 && (
         <Pagination
           currentPage={currentPage}
           totalPages={totalPages}
@@ -82,9 +87,9 @@ export default function UsersPage() {
         />
       )}
 
-      <ViewUserModal 
-        user={selectedUser} 
-        onClose={() => setSelectedUser(null)} 
+      <ViewUserModal
+        user={selectedUser}
+        onClose={() => setSelectedUser(null)}
       />
     </div>
   );
