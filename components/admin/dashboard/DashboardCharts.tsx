@@ -2,40 +2,21 @@
 "use client";
 
 import { useState } from "react";
+import { useRoleActivity } from "@/hooks/useRoleActivity";
 import styles from "./DashboardCharts.module.css";
 
-// Filter ke hisab se Dummy Data (Aap isko API se replace kar sakte hain)
-const getChartData = (filter: string) => {
-  switch (filter) {
-    case "today":
-      return [
-        { label: "12 AM", value: 10 }, { label: "4 AM", value: 5 }, { label: "8 AM", value: 25 },
-        { label: "12 PM", value: 40 }, { label: "4 PM", value: 35 }, { label: "8 PM", value: 20 },
-      ];
-    case "weekly":
-      return [
-        { label: "Mon", value: 120 }, { label: "Tue", value: 150 }, { label: "Wed", value: 100 },
-        { label: "Thu", value: 180 }, { label: "Fri", value: 200 }, { label: "Sat", value: 90 }, { label: "Sun", value: 70 },
-      ];
-    case "monthly":
-      return [
-        { label: "Week 1", value: 800 }, { label: "Week 2", value: 1200 }, { label: "Week 3", value: 950 }, { label: "Week 4", value: 1500 },
-      ];
-    case "yearly":
-      return [
-        { label: "Jan", value: 3000 }, { label: "Feb", value: 3500 }, { label: "Mar", value: 4000 },
-        { label: "Apr", value: 3800 }, { label: "May", value: 4200 }, { label: "Jun", value: 4500 },
-        { label: "Jul", value: 4800 }, { label: "Aug", value: 4100 }, { label: "Sep", value: 3900 },
-        { label: "Oct", value: 4300 }, { label: "Nov", value: 4600 }, { label: "Dec", value: 5000 },
-      ];
-    case "custom":
-      return [
-        { label: "Day 1", value: 50 }, { label: "Day 2", value: 80 }, { label: "Day 3", value: 120 },
-        { label: "Day 4", value: 90 }, { label: "Day 5", value: 150 },
-      ];
-    default:
-      return [];
-  }
+const ROLE_COLORS: Record<string, string> = {
+  farmer: "#27851F",
+  buyer: "#D99428",
+  labour: "#2563EB",
+  machinery_provider: "#DC4545",
+};
+
+const ROLE_LABELS: Record<string, string> = {
+  farmer: "Farmer",
+  buyer: "Buyer",
+  labour: "Labour",
+  machinery_provider: "Machinery",
 };
 
 export default function DashboardCharts() {
@@ -43,20 +24,66 @@ export default function DashboardCharts() {
   const [startDate, setStartDate] = useState("");
   const [endDate, setEndDate] = useState("");
 
-  const data = getChartData(filter);
-  
-  // Maximum value nikalna chart scaling ke liye
-  const maxValue = Math.max(...data.map(d => d.value), 10);
+  const { activity, period, isLoading, error } = useRoleActivity(
+    filter,
+    startDate,
+    endDate
+  );
+
+  // Build chart data from activity
+  const data = activity
+    ? [
+        {
+          key: "farmer",
+          label: "Farmer",
+          value: activity.farmer.total,
+          breakdown: activity.farmer.breakdown,
+        },
+        {
+          key: "buyer",
+          label: "Buyer",
+          value: activity.buyer.total,
+          breakdown: activity.buyer.breakdown,
+        },
+        {
+          key: "labour",
+          label: "Labour",
+          value: activity.labour.total,
+          breakdown: activity.labour.breakdown,
+        },
+        {
+          key: "machinery_provider",
+          label: "Machinery",
+          value: activity.machinery_provider.total,
+          breakdown: activity.machinery_provider.breakdown,
+        },
+      ]
+    : [];
+
+  const maxValue = Math.max(...data.map((d) => d.value), 1);
+
+  // Top contributor
+  const topRole = data.reduce(
+    (max, d) => (d.value > max.value ? d : max),
+    data[0] || { value: 0, label: "-" }
+  );
 
   return (
     <div className={styles.wrapper}>
       {/* Header & Filters */}
       <div className={styles.header}>
-        <h3 className={styles.title}>User Registrations</h3>
-        
+        <div>
+          <h3 className={styles.title}>Role-based Activity</h3>
+          {period && (
+            <p className={styles.subtitle}>
+              {period.start_date} to {period.end_date}
+            </p>
+          )}
+        </div>
+
         <div className={styles.filterArea}>
-          <select 
-            value={filter} 
+          <select
+            value={filter}
             onChange={(e) => setFilter(e.target.value)}
             className={styles.select}
           >
@@ -69,55 +96,138 @@ export default function DashboardCharts() {
 
           {filter === "custom" && (
             <div className={styles.customDates}>
-              <input 
-                type="date" 
-                value={startDate} 
-                onChange={(e) => setStartDate(e.target.value)} 
-                className={styles.dateInput} 
+              <input
+                type="date"
+                value={startDate}
+                onChange={(e) => setStartDate(e.target.value)}
+                className={styles.dateInput}
               />
               <span className={styles.toText}>to</span>
-              <input 
-                type="date" 
-                value={endDate} 
-                onChange={(e) => setEndDate(e.target.value)} 
-                className={styles.dateInput} 
+              <input
+                type="date"
+                value={endDate}
+                onChange={(e) => setEndDate(e.target.value)}
+                className={styles.dateInput}
               />
             </div>
           )}
         </div>
       </div>
 
-      {/* Bar Chart Area */}
-      <div className={styles.chartContainer}>
-        <div className={styles.chartGridLines}>
-          {[100, 75, 50, 25, 0].map((percent, idx) => (
-            <div key={idx} className={styles.gridLine}>
-              <span className={styles.yAxisLabel}>
-                {Math.round((maxValue * percent) / 100)}
-              </span>
-            </div>
-          ))}
-        </div>
+      {/* Loading / Error */}
+      {isLoading && (
+        <div className={styles.stateMsg}>Loading activity...</div>
+      )}
+      {error && (
+        <div className={styles.stateMsgError}>Failed to load activity.</div>
+      )}
 
-        <div className={styles.barsArea}>
-          {data.map((item, idx) => {
-            const heightPercent = (item.value / maxValue) * 100;
-            return (
-              <div key={idx} className={styles.barWrapper}>
-                <div className={styles.barTrack}>
-                  <div 
-                    className={styles.barFill} 
-                    style={{ height: `${heightPercent}%` }}
-                  >
-                    <span className={styles.tooltip}>{item.value}</span>
-                  </div>
+      {/* Chart */}
+      {!isLoading && !error && activity && (
+        <>
+          {/* Top stats */}
+          <div className={styles.topStats}>
+            <div className={styles.topStat}>
+              <span className={styles.topStatValue}>
+                {topRole.label}
+              </span>
+              <span className={styles.topStatLabel}>Most Active</span>
+            </div>
+            <div className={styles.topStatDivider} />
+            <div className={styles.topStat}>
+              <span className={styles.topStatValue}>
+                {data.reduce((s, d) => s + d.value, 0)}
+              </span>
+              <span className={styles.topStatLabel}>Total Actions</span>
+            </div>
+          </div>
+
+          {/* Bar Chart */}
+          <div className={styles.chartContainer}>
+            <div className={styles.chartGridLines}>
+              {[100, 75, 50, 25, 0].map((percent, idx) => (
+                <div key={idx} className={styles.gridLine}>
+                  <span className={styles.yAxisLabel}>
+                    {Math.round((maxValue * percent) / 100)}
+                  </span>
                 </div>
-                <span className={styles.xAxisLabel}>{item.label}</span>
+              ))}
+            </div>
+
+            <div className={styles.barsArea}>
+              {data.map((item) => {
+                const heightPercent = (item.value / maxValue) * 100;
+                return (
+                  <div key={item.key} className={styles.barWrapper}>
+                    <div className={styles.barTrack}>
+                      <div
+                        className={styles.barFill}
+                        style={{
+                          height: `${heightPercent}%`,
+                          backgroundColor: ROLE_COLORS[item.key],
+                        }}
+                      >
+                        <span className={styles.tooltip}>{item.value}</span>
+                      </div>
+                    </div>
+                    <span className={styles.xAxisLabel}>{item.label}</span>
+                  </div>
+                );
+              })}
+            </div>
+          </div>
+
+          {/* Breakdown */}
+          <div className={styles.breakdownGrid}>
+            {data.map((item) => (
+              <div key={item.key} className={styles.breakdownCard}>
+                <div className={styles.breakdownHeader}>
+                  <span
+                    className={styles.breakdownDot}
+                    style={{ backgroundColor: ROLE_COLORS[item.key] }}
+                  />
+                  <span className={styles.breakdownTitle}>
+                    {ROLE_LABELS[item.key]}
+                  </span>
+                  <span className={styles.breakdownTotal}>{item.value}</span>
+                </div>
+                <div className={styles.breakdownList}>
+                  {Object.entries(item.breakdown)
+                    .filter(([, v]) => (v as number) > 0)
+                    .map(([k, v]) => (
+                      <div key={k} className={styles.breakdownRow}>
+                        <span className={styles.breakdownKey}>
+                          {formatLabel(k)}
+                        </span>
+                        <span className={styles.breakdownVal}>{v}</span>
+                      </div>
+                    ))}
+                  {Object.values(item.breakdown).every((v) => v === 0) && (
+                    <div className={styles.breakdownEmpty}>
+                      No activity in this period.
+                    </div>
+                  )}
+                </div>
               </div>
-            );
-          })}
-        </div>
-      </div>
+            ))}
+          </div>
+        </>
+      )}
     </div>
   );
+}
+
+function formatLabel(key: string): string {
+  const map: Record<string, string> = {
+    crops: "Crops Added",
+    tasks: "Tasks Added",
+    sell_crops: "Sell Crops Listed",
+    labour_requests: "Labour Requests",
+    machinery_bookings: "Machinery Booked",
+    offers_purchases: "Offers/Purchases",
+    applications: "Job Applications",
+    machinery_listings: "Machinery Listed",
+    bookings_received: "Bookings Received",
+  };
+  return map[key] || key;
 }

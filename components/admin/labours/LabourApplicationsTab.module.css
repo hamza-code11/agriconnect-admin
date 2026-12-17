@@ -1,0 +1,116 @@
+/* src/components/admin/labours/LabourApplicationsTab.module.css */
+.wrapper { display: flex; flex-direction: column; gap: var(--spacing-md); }
+
+.overallStats {
+  background: var(--bg-card); border: 1px solid var(--border-color);
+  border-radius: var(--radius-lg); padding: var(--spacing-md);
+}
+.overallStatRow { display: flex; align-items: center; gap: 0; overflow-x: auto; }
+.stat { display: flex; flex-direction: column; align-items: center; gap: 2px; flex: 1; min-width: 64px; }
+.statDivider { width: 1px; height: 24px; background: var(--border-color); flex-shrink: 0; }
+.statNum { font-family: var(--font-bold); font-size: var(--font-md); color: var(--text-primary); white-space: nowrap; }
+.statLabel { font-family: var(--font-regular); font-size: 10px; color: var(--text-muted); text-transform: uppercase; white-space: nowrap; }
+.statPending { color: var(--warning); }
+.statAccepted { color: var(--success); }
+.statRejected { color: var(--danger); }
+
+.list { display: flex; flex-direction: column; gap: var(--spacing-md); }
+.card { background: var(--bg-card); border: 1px solid var(--border-color); border-radius: var(--radius-lg); overflow: hidden; }
+.cardHeader {
+  display: flex; align-items: flex-start; gap: var(--spacing-md);
+  padding: var(--spacing-md); cursor: pointer; transition: background 0.2s;
+}
+.cardHeader:hover { background: var(--bg-secondary); }
+
+.info { flex: 1; min-width: 0; }
+.headerRow { display: flex; align-items: center; gap: 8px; margin-bottom: 8px; flex-wrap: wrap; }
+.name { font-family: var(--font-bold); font-size: var(--font-md); color: var(--text-primary); }
+
+.typeBadge { padding: 3px 10px; border-radius: var(--radius-full); font-family: var(--font-bold); font-size: 10px; text-transform: uppercase; white-space: nowrap; }
+.typeOffer { background: var(--warning-light); color: var(--warning); }
+.typeApply { background: var(--accent-ultra-light); color: var(--accent-primary); }
+
+.statusBadge { padding: 3px 10px; border-radius: var(--radius-full); font-family: var(--font-bold); font-size: 10px; text-transform: uppercase; white-space: nowrap; }
+.statusPending { background: var(--warning-light); color: var(--warning); }
+.statusAccepted { background: var(--success-light); color: var(--success); }
+.statusRejected { background: var(--danger-light); color: var(--danger); }
+
+.metaGrid { display: grid; grid-template-columns: repeat(auto-fit, minmax(140px, 1fr)); gap: var(--spacing-sm); margin-bottom: 8px; }
+.metaItem { display: flex; flex-direction: column; gap: 2px; }
+.metaLabel { font-family: var(--font-regular); font-size: 10px; color: var(--text-muted); text-transform: uppercase; letter-spacing: 0.3px; }
+.metaValue { font-family: var(--font-semibold); font-size: var(--font-sm); color: var(--text-primary); word-break: break-word; }
+
+.dateRow { display: flex; gap: var(--spacing-md); flex-wrap: wrap; font-family: var(--font-regular); font-size: 11px; color: var(--text-muted); }
+
+.expandBtn {
+  width: 30px; height: 30px; border-radius: var(--radius-md);
+  border: 1px solid var(--border-color); background: var(--bg-card);
+  color: var(--text-secondary); cursor: pointer;
+  display: flex; align-items: center; justify-content: center; flex-shrink: 0;
+}
+
+.detailArea {
+  border-top: 1px solid var(--border-light); background: var(--bg-secondary);
+  padding: var(--spacing-md); display: flex; flex-direction: column; gap: var(--spacing-md);
+}
+.detailBlock { background: var(--bg-card); border: 1px solid var(--border-color); border-radius: var(--radius-md); padding: var(--spacing-md); }
+.detailBlockTitle {
+  font-family: var(--font-bold); font-size: 11px; color: var(--accent-primary);
+  text-transform: uppercase; letter-spacing: 0.5px; margin-bottom: var(--spacing-sm);
+  padding-bottom: var(--spacing-sm); border-bottom: 1px solid var(--border-light);
+}
+.detailGrid { display: grid; grid-template-columns: repeat(auto-fit, minmax(160px, 1fr)); gap: var(--spacing-sm); }
+.detailItem { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
+.detailLabel { font-family: var(--font-regular); font-size: 10px; color: var(--text-muted); text-transform: uppercase; letter-spacing: 0.3px; }
+.detailValue { font-family: var(--font-semibold); font-size: var(--font-sm); color: var(--text-primary); word-break: break-word; }
+
+.descriptionBox { padding: var(--spacing-sm); background: var(--bg-secondary); border-radius: var(--radius-md); margin-top: var(--spacing-sm); }
+.descriptionText {
+  font-family: var(--font-regular); font-size: var(--font-sm);
+  color: var(--text-secondary); margin: 4px 0 0; line-height: 1.5;
+}
+
+.farmerCard { display: flex; align-items: center; gap: var(--spacing-sm); }
+.farmerAvatar {
+  width: 44px; height: 44px; border-radius: 50%; object-fit: cover;
+  flex-shrink: 0; background: var(--accent-ultra-light);
+  display: flex; align-items: center; justify-content: center;
+  font-family: var(--font-bold); font-size: var(--font-md); color: var(--accent-primary);
+}
+.farmerInfo { flex: 1; min-width: 0; }
+.farmerName { font-family: var(--font-bold); font-size: var(--font-md); color: var(--text-primary); margin-bottom: 2px; }
+.farmerMeta { display: flex; gap: var(--spacing-md); flex-wrap: wrap; font-family: var(--font-regular); font-size: 12px; color: var(--text-secondary); }
+
+.messageBox {
+  display: flex; flex-direction: column; gap: 4px;
+  padding: var(--spacing-sm); background: var(--bg-secondary);
+  border-radius: var(--radius-md); margin-top: var(--spacing-sm);
+}
+.messageText {
+  font-family: var(--font-regular); font-size: var(--font-sm);
+  color: var(--text-secondary); font-style: italic;
+}
+
+.stateMsg { padding: var(--spacing-xl); text-align: center; color: var(--text-muted); font-family: var(--font-regular); }
+.stateMsgError { padding: var(--spacing-xl); text-align: center; color: var(--danger); font-family: var(--font-regular); }
+.emptyState {
+  padding: var(--spacing-xl); text-align: center; color: var(--text-muted);
+  font-family: var(--font-regular); background: var(--bg-card);
+  border: 1px dashed var(--border-color); border-radius: var(--radius-lg);
+}
+
+@media (max-width: 900px) {
+  .metaGrid { grid-template-columns: repeat(2, 1fr); }
+  .detailGrid { grid-template-columns: repeat(2, 1fr); }
+}
+@media (max-width: 560px) {
+  .cardHeader { flex-wrap: wrap; }
+  .metaGrid { grid-template-columns: 1fr; gap: 6px; }
+  .detailGrid { grid-template-columns: 1fr; gap: 6px; }
+  .dateRow { flex-direction: column; gap: 2px; }
+  .expandBtn { width: 26px; height: 26px; }
+  .stat { min-width: 52px; }
+  .statNum { font-size: 14px; }
+  .statLabel { font-size: 9px; }
+  .farmerCard { flex-direction: column; align-items: flex-start; }
+}

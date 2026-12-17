@@ -1,95 +1,96 @@
 // src/components/admin/labours/LaboursPage.tsx
 "use client";
 
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import { useRouter } from "next/navigation";
+import Pagination from "@/components/global/Pagination";
+import AppImage from "@/components/ui/AppImage";
+import { useLabours } from "@/hooks/useLabours";
+import { useDebounce } from "@/hooks/useDebounce";
 import styles from "./LaboursPage.module.css";
 
-// Icons
-const SearchIcon = () => (
-  <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
-    <circle cx="11" cy="11" r="8"></circle><line x1="21" y1="21" x2="16.65" y2="16.65"></line>
-  </svg>
-);
+const Icons = {
+  Search: () => (
+    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+      <circle cx="11" cy="11" r="8"></circle><line x1="21" y1="21" x2="16.65" y2="16.65"></line>
+    </svg>
+  ),
+  Dots: () => (
+    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+      <circle cx="12" cy="12" r="1"></circle><circle cx="19" cy="12" r="1"></circle><circle cx="5" cy="12" r="1"></circle>
+    </svg>
+  ),
+  Eye: () => (
+    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+      <path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"></path><circle cx="12" cy="12" r="3"></circle>
+    </svg>
+  ),
+  Ban: () => (
+    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+      <circle cx="12" cy="12" r="10"></circle><line x1="4.93" y1="4.93" x2="19.07" y2="19.07"></line>
+    </svg>
+  ),
+  Check: () => (
+    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+      <polyline points="20 6 9 17 4 12"></polyline>
+    </svg>
+  ),
+  Trash: () => (
+    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+      <polyline points="3 6 5 6 21 6"></polyline>
+      <path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"></path>
+    </svg>
+  ),
+};
 
-const EyeIcon = () => (
-  <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
-    <path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"></path><circle cx="12" cy="12" r="3"></circle>
-  </svg>
-);
-
-const TrashIcon = () => (
-  <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
-    <polyline points="3 6 5 6 21 6"></polyline><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"></path>
-  </svg>
-);
-
-const MoreIcon = () => (
-  <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
-    <circle cx="12" cy="12" r="1"></circle><circle cx="19" cy="12" r="1"></circle><circle cx="5" cy="12" r="1"></circle>
-  </svg>
-);
-
-// Dummy Data
-const LABOURS = [
-  {
-    id: "1",
-    name: "Muhammad Iqbal",
-    email: "iqbal@example.com",
-    avatar: "https://i.pravatar.cc/150?img=33",
-    location: "Multan, Punjab",
-    totalJobs: 14,
-    rating: 4.7,
-    joinedDate: "20 Feb 2024",
-    status: "Active",
-  },
-  {
-    id: "2",
-    name: "Abdul Rehman",
-    email: "abdul@example.com",
-    avatar: "https://i.pravatar.cc/150?img=34",
-    location: "Khanewal",
-    totalJobs: 8,
-    rating: 4.2,
-    joinedDate: "15 Jan 2024",
-    status: "Active",
-  },
-  {
-    id: "3",
-    name: "Ali Hassan",
-    email: "ali@example.com",
-    avatar: "https://i.pravatar.cc/150?img=35",
-    location: "Lahore",
-    totalJobs: 22,
-    rating: 4.9,
-    joinedDate: "10 Mar 2024",
-    status: "Active",
-  },
-  {
-    id: "4",
-    name: "Bilal Ahmed",
-    email: "bilal@example.com",
-    avatar: "https://i.pravatar.cc/150?img=36",
-    location: "Faisalabad",
-    totalJobs: 0,
-    rating: 0,
-    joinedDate: "05 Dec 2023",
-    status: "Suspended",
-  },
-];
+const ITEMS_PER_PAGE = 5;
 
 export default function LaboursPage() {
   const router = useRouter();
-  const [search, setSearch] = useState("");
-  const [activeTab, setActiveTab] = useState<"Active" | "Suspended">("Active");
 
-  // Filtering logic
-  const filteredLabours = LABOURS.filter((labour) => {
-    const matchesSearch = labour.name.toLowerCase().includes(search.toLowerCase()) || 
-                          labour.email.toLowerCase().includes(search.toLowerCase());
-    const matchesTab = labour.status === activeTab;
-    return matchesSearch && matchesTab;
-  });
+  const {
+    labours,
+    isLoading,
+    isActionLoading,
+    totalPages,
+    totalItems,
+    activeCount,
+    suspendedCount,
+    currentPage,
+    setCurrentPage,
+    searchQuery,
+    updateSearch,
+    availabilityTab,
+    updateAvailability,
+    handleDelete,
+    handleToggleStatus,
+  } = useLabours();
+
+  const [openMenuId, setOpenMenuId] = useState<string | null>(null);
+  const [inputValue, setInputValue] = useState(searchQuery);
+  const debouncedSearch = useDebounce(inputValue, 500);
+
+  useEffect(() => {
+    updateSearch(debouncedSearch);
+  }, [debouncedSearch, updateSearch]);
+
+  useEffect(() => {
+    const handleClick = () => setOpenMenuId(null);
+    if (openMenuId) {
+      document.addEventListener("click", handleClick);
+      return () => document.removeEventListener("click", handleClick);
+    }
+  }, [openMenuId]);
+
+  if (isLoading) {
+    return (
+      <div className={styles.page}>
+        <div style={{ padding: 40, textAlign: "center", color: "var(--text-muted)" }}>
+          Loading labours...
+        </div>
+      </div>
+    );
+  }
 
   return (
     <div className={styles.page}>
@@ -101,12 +102,12 @@ export default function LaboursPage() {
 
       {/* Search */}
       <div className={styles.searchWrapper}>
-        <SearchIcon />
+        <Icons.Search />
         <input
           type="text"
-          placeholder="Search by name or email.."
-          value={search}
-          onChange={(e) => setSearch(e.target.value)}
+          placeholder="Search by name or email..."
+          value={inputValue}
+          onChange={(e) => setInputValue(e.target.value)}
           className={styles.searchInput}
         />
       </div>
@@ -114,16 +115,16 @@ export default function LaboursPage() {
       {/* Tabs */}
       <div className={styles.tabs}>
         <button
-          className={`${styles.tab} ${activeTab === "Active" ? styles.tabActive : ""}`}
-          onClick={() => setActiveTab("Active")}
+          className={`${styles.tab} ${availabilityTab === "active" ? styles.tabActive : ""}`}
+          onClick={() => updateAvailability("active")}
         >
-          Active <span className={styles.badge}>{LABOURS.filter(l => l.status === "Active").length}</span>
+          Active <span className={styles.badge}>{activeCount}</span>
         </button>
         <button
-          className={`${styles.tab} ${activeTab === "Suspended" ? styles.tabActive : ""}`}
-          onClick={() => setActiveTab("Suspended")}
+          className={`${styles.tab} ${availabilityTab === "suspended" ? styles.tabActive : ""}`}
+          onClick={() => updateAvailability("suspended")}
         >
-          Suspended <span className={styles.badge}>{LABOURS.filter(l => l.status === "Suspended").length}</span>
+          Suspended <span className={styles.badge}>{suspendedCount}</span>
         </button>
       </div>
 
@@ -131,51 +132,102 @@ export default function LaboursPage() {
       <div className={styles.tableWrapper}>
         <div className={styles.tableHeader}>
           <div>LABOUR</div>
-          <div>LOCATION</div>
-          <div>JOBS & RATING</div>
+          <div>PHONE</div>
           <div>JOINED</div>
+          <div>STATUS</div>
           <div className={styles.textRight}>ACTIONS</div>
         </div>
 
-        {filteredLabours.length === 0 ? (
-          <div className={styles.emptyState}>No labours found.</div>
+        {labours.length === 0 ? (
+          <div className={styles.emptyState}>
+            {searchQuery ? `No labours matching "${searchQuery}"` : "No labours found."}
+          </div>
         ) : (
-          filteredLabours.map((labour) => (
+          labours.map((labour) => (
             <div key={labour.id} className={styles.tableRow}>
               {/* Labour Info */}
               <div className={styles.labourCell}>
-                <img src={labour.avatar} alt={labour.name} className={styles.avatar} />
+                <AppImage
+                  src={labour.avatar}
+                  alt={labour.name}
+                  className={styles.avatar}
+                  fallbackText={labour.name.charAt(0).toUpperCase()}
+                />
                 <div className={styles.labourInfo}>
-                  <div className={styles.labourName}>
-                    {labour.name}
-                  </div>
+                  <div className={styles.labourName}>{labour.name}</div>
                   <div className={styles.labourEmail}>{labour.email}</div>
                 </div>
               </div>
 
-              {/* Location */}
-              <div className={styles.locationCell}>{labour.location}</div>
-
-              {/* Jobs & Rating */}
-              <div className={styles.jobsCell}>
-                <span className={styles.jobsBadge}>{labour.totalJobs} jobs</span>
-                {labour.rating > 0 && <span className={styles.ratingText}>⭐ {labour.rating}</span>}
-              </div>
+              {/* Phone */}
+              <div className={styles.locationCell}>{labour.phone || "-"}</div>
 
               {/* Joined */}
-              <div className={styles.joinedCell}>{labour.joinedDate}</div>
+              <div className={styles.joinedCell}>{labour.joinedDate || "-"}</div>
+
+              {/* Status */}
+              <div>
+                <span
+                  className={`${styles.statusBadge} ${
+                    labour.isActive ? styles.statusActive : styles.statusSuspended
+                  }`}
+                >
+                  <span className={styles.statusDot} />
+                  {labour.isActive ? "Active" : "Suspended"}
+                </span>
+              </div>
 
               {/* Actions */}
               <div className={styles.actionsCell}>
-                <button className={styles.actionBtn} onClick={() => router.push(`/labours/${labour.id}`)} title="View Details">
-                  <EyeIcon />
+                <button
+                  className={styles.actionBtn}
+                  onClick={() => router.push(`/labours/${labour.id}`)}
+                  title="View Details"
+                >
+                  <Icons.Eye />
                 </button>
-                <button className={styles.actionBtn} title="Delete">
-                  <TrashIcon />
+                <button
+                  className={styles.actionBtn}
+                  onClick={() => handleDelete(labour)}
+                  disabled={isActionLoading}
+                  title="Delete"
+                >
+                  <Icons.Trash />
                 </button>
-                <button className={styles.actionBtn} title="More Options">
-                  <MoreIcon />
-                </button>
+                <div className={styles.menuWrapper}>
+                  <button
+                    className={styles.actionBtn}
+                    onClick={(e) => {
+                      e.stopPropagation();
+                      setOpenMenuId(openMenuId === labour.id ? null : labour.id);
+                    }}
+                    disabled={isActionLoading}
+                    title="More Options"
+                  >
+                    <Icons.Dots />
+                  </button>
+                  {openMenuId === labour.id && (
+                    <div className={styles.dropdown} onClick={(e) => e.stopPropagation()}>
+                      <button
+                        className={styles.dropdownItem}
+                        onClick={() => {
+                          handleToggleStatus(labour);
+                          setOpenMenuId(null);
+                        }}
+                      >
+                        {labour.isActive ? (
+                          <>
+                            <Icons.Ban /> Suspend
+                          </>
+                        ) : (
+                          <>
+                            <Icons.Check /> Activate
+                          </>
+                        )}
+                      </button>
+                    </div>
+                  )}
+                </div>
               </div>
             </div>
           ))
@@ -183,17 +235,15 @@ export default function LaboursPage() {
       </div>
 
       {/* Pagination */}
-      <div className={styles.pagination}>
-        <span className={styles.paginationText}>
-          Showing 1 to {filteredLabours.length} of {filteredLabours.length} labours
-        </span>
-        <div className={styles.paginationBtns}>
-          <button className={styles.pageBtn} disabled>Prev</button>
-          <button className={`${styles.pageBtn} ${styles.pageBtnActive}`}>1</button>
-          <button className={styles.pageBtn} disabled>Next</button>
-        </div>
-      </div>
+      {totalPages > 0 && (
+        <Pagination
+          currentPage={currentPage}
+          totalPages={totalPages}
+          totalItems={totalItems}
+          itemsPerPage={ITEMS_PER_PAGE}
+          onPageChange={setCurrentPage}
+        />
+      )}
     </div>
   );
 }
-

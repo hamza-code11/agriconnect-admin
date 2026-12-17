@@ -1,47 +1,58 @@
 /* src/components/admin/users/UsersTable.module.css */
+
+/* Outer scroll container — horizontal scroll on small screens */
+.tableScroll {
+  width: 100%;
+  overflow-x: auto;
+  overflow-y: visible;
+  -webkit-overflow-scrolling: touch;
+}
+
+/* Inner table — fixed min-width so columns align nicely */
 .tableWrapper {
   background-color: var(--bg-card);
   border: 1px solid var(--border-color);
   border-radius: var(--radius-lg);
-  overflow-x: auto;
+  overflow: visible;
+  position: relative;
+  min-width: 820px;   /* ensures clean columns; scroll kicks in below this width */
 }
 
-.table {
-  width: 100%;
-  border-collapse: collapse;
-  min-width: 700px;
-}
-
-.table thead {
+/* Header */
+.tableHeader {
+  display: grid;
+  grid-template-columns: 2.2fr 1fr 1.3fr 1fr 1fr 180px;
+  gap: var(--spacing-md);
+  padding: var(--spacing-md) var(--spacing-lg);
   background-color: var(--bg-secondary);
-}
-
-.table th {
-  text-align: left;
-  padding: var(--spacing-md);
+  border-bottom: 1px solid var(--border-color);
+  border-radius: var(--radius-lg) var(--radius-lg) 0 0;
   font-family: var(--font-bold);
-  font-size: var(--font-xs);
-  color: var(--text-secondary);
+  font-size: 11px;
+  color: var(--text-muted);
   text-transform: uppercase;
   letter-spacing: 0.5px;
-  border-bottom: 1px solid var(--border-color);
-  white-space: nowrap;
 }
 
-.table td {
-  padding: var(--spacing-md);
-  font-family: var(--font-regular);
-  font-size: var(--font-sm);
-  color: var(--text-primary);
+/* Row */
+.tableRow {
+  display: grid;
+  grid-template-columns: 2.2fr 1fr 1.3fr 1fr 1fr 180px;
+  gap: var(--spacing-md);
+  align-items: center;
+  padding: var(--spacing-md) var(--spacing-lg);
   border-bottom: 1px solid var(--border-light);
+  transition: background-color 0.2s;
+  position: relative;
 }
-
-.table tbody tr:last-child td {
+.tableRow:hover {
+  background-color: var(--bg-secondary);
+}
+.tableRow:last-child {
   border-bottom: none;
 }
-
-.table tbody tr:hover {
-  background-color: var(--bg-secondary);
+.textRight {
+  text-align: right;
 }
 
 /* User Cell */
@@ -49,9 +60,9 @@
   display: flex;
   align-items: center;
   gap: var(--spacing-md);
+  min-width: 0;
 }
 
-/* Avatar/Fallback Style */
 .userAvatar {
   width: 40px;
   height: 40px;
@@ -65,56 +76,147 @@
   font-family: var(--font-bold);
   font-size: var(--font-sm);
   text-transform: uppercase;
+  display: flex;
+  align-items: center;
+  justify-content: center;
 }
 
 .userInfo {
   display: flex;
   flex-direction: column;
   justify-content: center;
+  min-width: 0;
 }
 
 .userName {
   font-family: var(--font-bold);
   font-size: var(--font-sm);
   color: var(--text-primary);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
 }
 
 .userEmail {
   font-family: var(--font-regular);
   font-size: 12px;
   color: var(--text-muted);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
 }
 
-/* Badges & Baqi CSS same rahegi */
-.roleBadge { display: inline-block; padding: 4px 10px; border-radius: var(--radius-full); font-family: var(--font-bold); font-size: 11px; text-transform: uppercase; letter-spacing: 0.5px; white-space: nowrap; }
-.roleFarmer { background-color: var(--success-light); color: var(--success); }
-.roleBuyer { background-color: var(--warning-light); color: var(--warning); }
-.roleLabour { background-color: var(--accent-ultra-light); color: var(--accent-primary); }
-.roleMachinery { background-color: var(--danger-light); color: var(--danger); }
+/* Cells */
+.phoneCell {
+  font-family: var(--font-regular);
+  font-size: var(--font-sm);
+  color: var(--text-primary);
+  white-space: nowrap;
+}
+
+.joinedCell {
+  font-family: var(--font-regular);
+  font-size: var(--font-sm);
+  color: var(--text-secondary);
+  white-space: nowrap;
+}
+
+/* Role Badges */
+.roleBadge {
+  display: inline-block;
+  padding: 4px 10px;
+  border-radius: var(--radius-full);
+  font-family: var(--font-bold);
+  font-size: 11px;
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+  white-space: nowrap;
+}
+.roleFarmer {
+  background-color: var(--success-light);
+  color: var(--success);
+}
+.roleBuyer {
+  background-color: var(--warning-light);
+  color: var(--warning);
+}
+.roleLabour {
+  background-color: var(--accent-ultra-light);
+  color: var(--accent-primary);
+}
+.roleMachinery {
+  background-color: var(--danger-light);
+  color: var(--danger);
+}
+
+/* Status Badge */
+.statusBadge {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 6px 10px;
+  border-radius: var(--radius-full);
+  font-family: var(--font-medium);
+  font-size: 11px;
+  text-transform: uppercase;
+  white-space: nowrap;
+}
+.statusDot {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+}
+.statusActive {
+  background-color: var(--success-light);
+  color: var(--success);
+}
+.statusActive .statusDot {
+  background-color: var(--success);
+}
+.statusSuspended {
+  background-color: var(--danger-light);
+  color: var(--danger);
+}
+.statusSuspended .statusDot {
+  background-color: var(--danger);
+}
 
 /* Actions */
-.actionsCell { display: flex; align-items: center; justify-content: flex-end; gap: var(--spacing-sm); }
-.menuWrapper { position: relative; }
-.menuBtn { width: 32px; height: 32px; border-radius: var(--radius-md); display: flex; align-items: center; justify-content: center; border: 1px solid var(--border-color); background-color: var(--bg-card); color: var(--text-secondary); cursor: pointer; transition: all 0.2s; }
-.menuBtn:hover { background-color: var(--bg-secondary); color: var(--accent-primary); }
-.deleteBtn { color: var(--text-muted); }
-.deleteBtn:hover { color: var(--danger); border-color: var(--danger); background-color: var(--danger-light); }
-
-/* Dropdown */
-.dropdown { position: absolute; top: 40px; right: 0; background-color: var(--bg-card); border: 1px solid var(--border-color); border-radius: var(--radius-md); box-shadow: 0 4px 12px rgba(0,0,0,0.1); z-index: 10; min-width: 160px; overflow: hidden; }
-.dropdownItem { display: flex; align-items: center; gap: var(--spacing-sm); width: 100%; padding: 10px var(--spacing-md); background: transparent; border: none; color: var(--text-primary); font-family: var(--font-medium); font-size: var(--font-sm); text-align: left; cursor: pointer; transition: background 0.2s; }
-.dropdownItem:hover { background-color: var(--bg-secondary); }
-.dropdownItemDanger { color: var(--danger); }
-.dropdownItemDanger:hover { background-color: var(--danger-light); }
-
-.emptyState { padding: var(--spacing-xl); text-align: center; color: var(--text-muted); font-family: var(--font-medium); }
-
-@media (max-width: 768px) {
-  .hideMobile { display: none; }
+.actionsCell {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 6px;
 }
 
+.menuBtn {
+  width: 32px;
+  height: 32px;
+  border-radius: var(--radius-md);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border: 1px solid var(--border-color);
+  background-color: var(--bg-card);
+  color: var(--text-secondary);
+  cursor: pointer;
+  transition: all 0.2s;
+  flex-shrink: 0;
+}
+.menuBtn:hover {
+  background-color: var(--bg-secondary);
+  color: var(--accent-primary);
+}
 
-/* Approve/Reject Buttons */
+.deleteBtn {
+  color: var(--text-muted);
+}
+.deleteBtn:hover {
+  color: var(--danger);
+  border-color: var(--danger);
+  background-color: var(--danger-light);
+}
+
 .approveBtn {
   color: var(--success);
 }
@@ -133,47 +235,56 @@
   border-color: var(--danger);
 }
 
+/* Dropdown — goes ABOVE/BELOW using fixed-ish positioning */
+.menuWrapper {
+  position: relative;
+  z-index: 20;
+}
 
+.dropdown {
+  position: absolute;
+  top: calc(100% + 6px);
+  right: 0;
+  background-color: var(--bg-card);
+  border: 1px solid var(--border-color);
+  border-radius: var(--radius-md);
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
+  z-index: 50;
+  min-width: 160px;
+  padding: 4px;
+}
 
-
-
-/* Status Badge Styling */
-.statusBadge {
-  display: inline-flex;
+.dropdownItem {
+  display: flex;
   align-items: center;
-  gap: 6px;
-  padding: 6px 10px;
-  border-radius: var(--radius-full);
+  gap: var(--spacing-sm);
+  width: 100%;
+  padding: 10px var(--spacing-md);
+  background: transparent;
+  border: none;
+  border-radius: var(--radius-sm);
+  color: var(--text-primary);
   font-family: var(--font-medium);
-  font-size: 11px;
-  text-transform: uppercase;
-  white-space: nowrap;
+  font-size: var(--font-sm);
+  text-align: left;
+  cursor: pointer;
+  transition: background 0.2s;
+}
+.dropdownItem:hover {
+  background-color: var(--bg-secondary);
 }
 
-.statusDot {
-  width: 6px;
-  height: 6px;
-  border-radius: 50%;
-}
-
-/* Active Status */
-.statusActive {
-  background-color: var(--success-light);
-  color: var(--success);
-}
-.statusActive .statusDot {
-  background-color: var(--success);
-}
-
-/* Suspended Status */
-.statusSuspended {
-  background-color: var(--danger-light);
+.dropdownItemDanger {
   color: var(--danger);
 }
-.statusSuspended .statusDot {
-  background-color: var(--danger);
+.dropdownItemDanger:hover {
+  background-color: var(--danger-light);
 }
 
-
-
-
+/* Empty */
+.emptyState {
+  padding: var(--spacing-xl);
+  text-align: center;
+  color: var(--text-muted);
+  font-family: var(--font-medium);
+}

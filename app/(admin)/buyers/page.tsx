@@ -1,5 +1,5 @@
 // src/app/(admin)/buyers/[id]/page.tsx
-import BuyerDetail from "@/components/admin/buyers/BuyerDetail";
+import BuyerDetail from "@/components/admin/buyers/BuyersPage";
 
 export default function BuyerDetailRoute() {
   return <BuyerDetail />;

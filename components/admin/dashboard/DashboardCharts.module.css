@@ -196,3 +196,158 @@
   .barsArea { gap: 4px; margin-left: 25px; }
   .xAxisLabel { font-size: 9px; transform: rotate(-45deg); transform-origin: top left; margin-top: 5px; }
 }
+
+
+
+
+/* Add to DashboardCharts.module.css */
+
+.subtitle {
+  font-family: var(--font-regular);
+  font-size: var(--font-xs);
+  color: var(--text-muted);
+  margin: 4px 0 0;
+}
+
+.stateMsg {
+  padding: var(--spacing-lg);
+  text-align: center;
+  color: var(--text-muted);
+  font-family: var(--font-regular);
+  font-size: var(--font-sm);
+}
+
+.stateMsgError {
+  padding: var(--spacing-lg);
+  text-align: center;
+  color: var(--danger);
+  font-family: var(--font-regular);
+  font-size: var(--font-sm);
+}
+
+/* Top stats row */
+.topStats {
+  display: flex;
+  align-items: center;
+  gap: 0;
+  padding: var(--spacing-sm) var(--spacing-md);
+  background: var(--bg-secondary);
+  border-radius: var(--radius-md);
+  overflow-x: auto;
+}
+
+.topStat {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 2px;
+  flex: 1;
+  padding: 4px;
+}
+
+.topStatValue {
+  font-family: var(--font-bold);
+  font-size: var(--font-lg);
+  color: var(--text-primary);
+}
+
+.topStatLabel {
+  font-family: var(--font-regular);
+  font-size: 10px;
+  color: var(--text-muted);
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+}
+
+.topStatDivider {
+  width: 1px;
+  height: 28px;
+  background: var(--border-color);
+  flex-shrink: 0;
+}
+
+/* Breakdown cards */
+.breakdownGrid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+  gap: var(--spacing-md);
+}
+
+.breakdownCard {
+  background: var(--bg-secondary);
+  border: 1px solid var(--border-color);
+  border-radius: var(--radius-md);
+  padding: var(--spacing-md);
+}
+
+.breakdownHeader {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: var(--spacing-sm);
+  padding-bottom: var(--spacing-sm);
+  border-bottom: 1px solid var(--border-light);
+}
+
+.breakdownDot {
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  flex-shrink: 0;
+}
+
+.breakdownTitle {
+  font-family: var(--font-bold);
+  font-size: var(--font-sm);
+  color: var(--text-primary);
+  flex: 1;
+}
+
+.breakdownTotal {
+  font-family: var(--font-bold);
+  font-size: var(--font-md);
+  color: var(--accent-primary);
+}
+
+.breakdownList {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.breakdownRow {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 4px 0;
+  font-family: var(--font-regular);
+  font-size: 12px;
+}
+
+.breakdownKey {
+  color: var(--text-secondary);
+}
+
+.breakdownVal {
+  font-family: var(--font-semibold);
+  color: var(--text-primary);
+}
+
+.breakdownEmpty {
+  font-family: var(--font-regular);
+  font-size: 12px;
+  color: var(--text-muted);
+  font-style: italic;
+  text-align: center;
+  padding: var(--spacing-sm) 0;
+}
+
+@media (max-width: 600px) {
+  .breakdownGrid {
+    grid-template-columns: 1fr;
+  }
+  .topStatValue {
+    font-size: var(--font-md);
+  }
+}
+

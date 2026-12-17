@@ -3,19 +3,18 @@
 
 import styles from "./MachineryTabs.module.css";
 
-export type TabKey = "bookings" | "owner" | "maintenance";
+export type MachineryTabKey = "machinery" | "bookings";
 
 type Props = {
-  activeTab: TabKey;
-  onTabChange: (tab: TabKey) => void;
-  counts: { bookings: number; owner: number; maintenance: number };
+  activeTab: MachineryTabKey;
+  onTabChange: (tab: MachineryTabKey) => void;
+  counts: { machinery: number; bookings: number };
 };
 
 export default function MachineryTabs({ activeTab, onTabChange, counts }: Props) {
-  const TABS: { key: TabKey; label: string }[] = [
-    { key: "bookings", label: "Bookings History" },
-    { key: "owner", label: "Owner Info" },
-    { key: "maintenance", label: "Maintenance" },
+  const TABS: { key: MachineryTabKey; label: string }[] = [
+    { key: "machinery", label: "Machinery Listings" },
+    { key: "bookings", label: "Booking History" },
   ];
 
   return (
@@ -32,4 +31,3 @@ export default function MachineryTabs({ activeTab, onTabChange, counts }: Props)
     </div>
   );
 }
-

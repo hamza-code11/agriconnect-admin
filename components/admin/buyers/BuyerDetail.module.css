@@ -1,10 +1,8 @@
-/* src/components/admin/buyers/BuyerDetail.module.css */
 .container {
   display: flex;
   flex-direction: column;
   gap: var(--spacing-lg);
 }
-
 .backBtn {
   display: inline-flex;
   align-items: center;
@@ -18,7 +16,17 @@
   padding: 0;
   width: fit-content;
 }
-
 .backBtn:hover { color: var(--accent-primary); }
-
+.loadingMsg {
+  padding: 40px;
+  text-align: center;
+  color: var(--text-muted);
+  font-family: var(--font-regular);
+}
+.errorMsg {
+  padding: 40px;
+  text-align: center;
+  color: var(--danger);
+  font-family: var(--font-regular);
+}
 .tabContent { min-height: 300px; }
