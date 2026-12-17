@@ -17,9 +17,11 @@ type Props = {
   onClose: () => void;
   onSave: (crop: Crop) => void;
   initialData?: Crop | null;
+  isLoading?: boolean;
 };
 
-export default function CropModal({ isOpen, onClose, onSave, initialData }: Props) {
+
+export default function CropModal({ isOpen, onClose, onSave, initialData, isLoading }: Props) {
   const [name, setName] = useState("");
   const [error, setError] = useState("");
 
@@ -66,8 +68,8 @@ export default function CropModal({ isOpen, onClose, onSave, initialData }: Prop
 
           <div className={styles.actions}>
             <button type="button" className={styles.cancelBtn} onClick={onClose}>Cancel</button>
-            <button type="submit" className={styles.saveBtn}>
-              {initialData ? "Save Changes" : "Add Crop"}
+            <button type="submit" className={styles.saveBtn} disabled={isLoading}>
+              {isLoading ? "Saving..." : initialData ? "Save Changes" : "Add Crop"}
             </button>
           </div>
         </form>
