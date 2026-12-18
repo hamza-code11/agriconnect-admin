@@ -1,7 +1,8 @@
 // src/components/admin/farmers/FarmersPage.tsx
 "use client";
 
-import { useState, useEffect } from "react";
+import { useState, useEffect, useLayoutEffect, useRef } from "react";
+import { createPortal } from "react-dom";
 import { useRouter } from "next/navigation";
 import Pagination from "@/components/global/Pagination";
 import AppImage from "@/components/ui/AppImage";
@@ -72,6 +73,8 @@ export default function FarmersPage() {
   } = useFarmers();
 
   const [openMenuId, setOpenMenuId] = useState<string | null>(null);
+  const [menuPos, setMenuPos] = useState({ top: 0, left: 0, buttonTop: 0 });
+  const dropdownRef = useRef<HTMLDivElement>(null);
   const [inputValue, setInputValue] = useState(searchQuery);
   const debouncedSearch = useDebounce(inputValue, 500);
 
@@ -87,6 +90,59 @@ export default function FarmersPage() {
     }
   }, [openMenuId]);
 
+  useEffect(() => {
+    const handleScroll = () => setOpenMenuId(null);
+    if (openMenuId) {
+      window.addEventListener("scroll", handleScroll, true);
+      return () => window.removeEventListener("scroll", handleScroll, true);
+    }
+  }, [openMenuId]);
+
+  const handleMenuToggle = (
+    e: React.MouseEvent<HTMLButtonElement>,
+    farmerId: string
+  ) => {
+    e.stopPropagation();
+
+    if (openMenuId === farmerId) {
+      setOpenMenuId(null);
+      return;
+    }
+
+    const rect = e.currentTarget.getBoundingClientRect();
+    const menuWidth = 160;
+
+    const left = Math.min(
+      Math.max(10, rect.right - menuWidth),
+      window.innerWidth - menuWidth - 10
+    );
+
+    setMenuPos({
+      top: rect.bottom + 6,
+      left,
+      buttonTop: rect.top,
+    });
+    setOpenMenuId(farmerId);
+  };
+
+  useLayoutEffect(() => {
+    if (!openMenuId || !dropdownRef.current) return;
+
+    const rect = dropdownRef.current.getBoundingClientRect();
+    const viewportHeight = window.innerHeight;
+
+    if (rect.bottom > viewportHeight - 10) {
+      const newTop = menuPos.buttonTop - rect.height - 6;
+      if (newTop >= 10) {
+        setMenuPos((prev) => ({ ...prev, top: newTop }));
+      }
+    }
+  }, [openMenuId]);
+
+  const activeFarmer = openMenuId
+    ? farmers.find((f) => f.id === openMenuId)
+    : null;
+
   if (isLoading) {
     return (
       <div className={styles.page}>
@@ -98,149 +154,166 @@ export default function FarmersPage() {
   }
 
   return (
-    <div className={styles.page}>
-      <div className={styles.header}>
-        <h1 className={styles.title}>Farmers Management</h1>
-        <p className={styles.subtitle}>
-          Manage all farmers, their crops, listings, and activities.
-        </p>
-      </div>
-
-      <div className={styles.searchWrapper}>
-        <Icons.Search />
-        <input
-          type="text"
-          placeholder="Search by name or email..."
-          value={inputValue}
-          onChange={(e) => setInputValue(e.target.value)}
-          className={styles.searchInput}
-        />
-      </div>
-
-      <div className={styles.tabs}>
-        <button
-          className={`${styles.tab} ${availabilityTab === "active" ? styles.tabActive : ""}`}
-          onClick={() => updateAvailability("active")}
-        >
-          Active <span className={styles.badge}>{activeCount}</span>
-        </button>
-        <button
-          className={`${styles.tab} ${availabilityTab === "suspended" ? styles.tabActive : ""}`}
-          onClick={() => updateAvailability("suspended")}
-        >
-          Suspended <span className={styles.badge}>{suspendedCount}</span>
-        </button>
-      </div>
-
-      <div className={styles.tableWrapper}>
-        <div className={styles.tableHeader}>
-          <div>FARMER</div>
-          <div>PHONE</div>
-          <div>JOINED</div>
-          <div>STATUS</div>
-          <div className={styles.textRight}>ACTIONS</div>
+    <>
+      <div className={styles.page}>
+        <div className={styles.header}>
+          <h1 className={styles.title}>Farmers Management</h1>
+          <p className={styles.subtitle}>
+            Manage all farmers, their crops, listings, and activities.
+          </p>
         </div>
 
-        {farmers.length === 0 ? (
-          <div className={styles.emptyState}>
-            {searchQuery ? `No farmers matching "${searchQuery}"` : "No farmers found."}
+        <div className={styles.searchWrapper}>
+          <Icons.Search />
+          <input
+            type="text"
+            placeholder="Search by name or email..."
+            value={inputValue}
+            onChange={(e) => setInputValue(e.target.value)}
+            className={styles.searchInput}
+          />
+        </div>
+
+        <div className={styles.tabs}>
+          <button
+            className={`${styles.tab} ${availabilityTab === "active" ? styles.tabActive : ""}`}
+            onClick={() => updateAvailability("active")}
+          >
+            Active <span className={styles.badge}>{activeCount}</span>
+          </button>
+          <button
+            className={`${styles.tab} ${availabilityTab === "suspended" ? styles.tabActive : ""}`}
+            onClick={() => updateAvailability("suspended")}
+          >
+            Suspended <span className={styles.badge}>{suspendedCount}</span>
+          </button>
+        </div>
+
+        <div className={styles.tableWrapper}>
+          <div className={styles.tableHeader}>
+            <div>FARMER</div>
+            <div>PHONE</div>
+            <div>JOINED</div>
+            <div>STATUS</div>
+            <div className={styles.textRight}>ACTIONS</div>
           </div>
-        ) : (
-          farmers.map((farmer) => (
-            <div key={farmer.id} className={styles.tableRow}>
-              <div className={styles.userCell}>
-                <AppImage
-                  src={farmer.avatar}
-                  alt={farmer.name}
-                  className={styles.avatar}
-                  fallbackText={farmer.name.charAt(0).toUpperCase()}
-                />
-                <div className={styles.userInfo}>
-                  <div className={styles.name}>{farmer.name}</div>
-                  <div className={styles.email}>{farmer.email}</div>
+
+          {farmers.length === 0 ? (
+            <div className={styles.emptyState}>
+              {searchQuery
+                ? `No farmers matching "${searchQuery}"`
+                : "No farmers found."}
+            </div>
+          ) : (
+            farmers.map((farmer) => (
+              <div key={farmer.id} className={styles.tableRow}>
+                <div className={styles.userCell}>
+                  <AppImage
+                    src={farmer.avatar}
+                    alt={farmer.name}
+                    className={styles.avatar}
+                    fallbackText={farmer.name.charAt(0).toUpperCase()}
+                  />
+                  <div className={styles.userInfo}>
+                    <div className={styles.name}>{farmer.name}</div>
+                    <div className={styles.email}>{farmer.email}</div>
+                  </div>
                 </div>
-              </div>
 
-              <div className={styles.phoneCell}>{farmer.phone || "-"}</div>
+                <div className={styles.phoneCell}>{farmer.phone || "-"}</div>
 
-              <div className={styles.joinedCell}>{farmer.joinedDate || "-"}</div>
+                <div className={styles.joinedCell}>
+                  {farmer.joinedDate || "-"}
+                </div>
 
-              <div>
-                <span
-                  className={`${styles.statusBadge} ${
-                    farmer.isActive ? styles.statusActive : styles.statusSuspended
-                  }`}
-                >
-                  <span className={styles.statusDot} />
-                  {farmer.isActive ? "Active" : "Suspended"}
-                </span>
-              </div>
+                <div>
+                  <span
+                    className={`${styles.statusBadge} ${
+                      farmer.isActive ? styles.statusActive : styles.statusSuspended
+                    }`}
+                  >
+                    <span className={styles.statusDot} />
+                    {farmer.isActive ? "Active" : "Suspended"}
+                  </span>
+                </div>
 
-              <div className={styles.actionsCell}>
-                <button
-                  className={styles.actionBtn}
-                  onClick={() => router.push(`/farmers/${farmer.id}`)}
-                  title="View Details"
-                >
-                  <Icons.Eye />
-                </button>
-                <button
-                  className={styles.actionBtn}
-                  onClick={() => handleDelete(farmer)}
-                  disabled={isActionLoading}
-                  title="Delete"
-                >
-                  <Icons.Trash />
-                </button>
-                <div className={styles.menuWrapper}>
+                <div className={styles.actionsCell}>
                   <button
                     className={styles.actionBtn}
-                    onClick={(e) => {
-                      e.stopPropagation();
-                      setOpenMenuId(openMenuId === farmer.id ? null : farmer.id);
-                    }}
-                    disabled={isActionLoading}
-                    title="More Options"
+                    onClick={() => router.push(`/farmers/${farmer.id}`)}
+                    title="View Details"
                   >
-                    <Icons.Dots />
+                    <Icons.Eye />
                   </button>
-                  {openMenuId === farmer.id && (
-                    <div className={styles.dropdown} onClick={(e) => e.stopPropagation()}>
-                      <button
-                        className={styles.dropdownItem}
-                        onClick={() => {
-                          handleToggleStatus(farmer);
-                          setOpenMenuId(null);
-                        }}
-                      >
-                        {farmer.isActive ? (
-                          <>
-                            <Icons.Ban /> Suspend
-                          </>
-                        ) : (
-                          <>
-                            <Icons.Check /> Activate
-                          </>
-                        )}
-                      </button>
-                    </div>
-                  )}
+                  <button
+                    className={styles.actionBtn}
+                    onClick={() => handleDelete(farmer)}
+                    disabled={isActionLoading}
+                    title="Delete"
+                  >
+                    <Icons.Trash />
+                  </button>
+                  <div className={styles.menuWrapper}>
+                    <button
+                      className={styles.actionBtn}
+                      onClick={(e) => handleMenuToggle(e, farmer.id)}
+                      disabled={isActionLoading}
+                      title="More Options"
+                    >
+                      <Icons.Dots />
+                    </button>
+                  </div>
                 </div>
               </div>
-            </div>
-          ))
+            ))
+          )}
+        </div>
+
+        {totalPages > 0 && (
+          <Pagination
+            currentPage={currentPage}
+            totalPages={totalPages}
+            totalItems={totalItems}
+            itemsPerPage={ITEMS_PER_PAGE}
+            onPageChange={setCurrentPage}
+          />
         )}
       </div>
 
-      {totalPages > 0 && (
-        <Pagination
-          currentPage={currentPage}
-          totalPages={totalPages}
-          totalItems={totalItems}
-          itemsPerPage={ITEMS_PER_PAGE}
-          onPageChange={setCurrentPage}
-        />
-      )}
-    </div>
+      {/* Portal dropdown */}
+      {openMenuId &&
+        activeFarmer &&
+        typeof document !== "undefined" &&
+        createPortal(
+          <div
+            ref={dropdownRef}
+            className={styles.dropdown}
+            style={{
+              top: `${menuPos.top}px`,
+              left: `${menuPos.left}px`,
+            }}
+            onClick={(e) => e.stopPropagation()}
+          >
+            <button
+              className={styles.dropdownItem}
+              onClick={() => {
+                handleToggleStatus(activeFarmer);
+                setOpenMenuId(null);
+              }}
+            >
+              {activeFarmer.isActive ? (
+                <>
+                  <Icons.Ban /> Suspend
+                </>
+              ) : (
+                <>
+                  <Icons.Check /> Activate
+                </>
+              )}
+            </button>
+          </div>,
+          document.body
+        )}
+    </>
   );
 }

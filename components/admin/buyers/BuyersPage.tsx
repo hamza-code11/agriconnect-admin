@@ -1,7 +1,8 @@
 // src/components/admin/buyers/BuyersPage.tsx
 "use client";
 
-import { useState, useEffect } from "react";
+import { useState, useEffect, useLayoutEffect, useRef } from "react";
+import { createPortal } from "react-dom";
 import { useRouter } from "next/navigation";
 import Pagination from "@/components/global/Pagination";
 import AppImage from "@/components/ui/AppImage";
@@ -72,6 +73,8 @@ export default function BuyersPage() {
   } = useBuyers();
 
   const [openMenuId, setOpenMenuId] = useState<string | null>(null);
+  const [menuPos, setMenuPos] = useState({ top: 0, left: 0, buttonTop: 0 });
+  const dropdownRef = useRef<HTMLDivElement>(null);
   const [inputValue, setInputValue] = useState(searchQuery);
   const debouncedSearch = useDebounce(inputValue, 500);
 
@@ -87,6 +90,59 @@ export default function BuyersPage() {
     }
   }, [openMenuId]);
 
+  useEffect(() => {
+    const handleScroll = () => setOpenMenuId(null);
+    if (openMenuId) {
+      window.addEventListener("scroll", handleScroll, true);
+      return () => window.removeEventListener("scroll", handleScroll, true);
+    }
+  }, [openMenuId]);
+
+  const handleMenuToggle = (
+    e: React.MouseEvent<HTMLButtonElement>,
+    buyerId: string
+  ) => {
+    e.stopPropagation();
+
+    if (openMenuId === buyerId) {
+      setOpenMenuId(null);
+      return;
+    }
+
+    const rect = e.currentTarget.getBoundingClientRect();
+    const menuWidth = 160;
+
+    const left = Math.min(
+      Math.max(10, rect.right - menuWidth),
+      window.innerWidth - menuWidth - 10
+    );
+
+    setMenuPos({
+      top: rect.bottom + 6,
+      left,
+      buttonTop: rect.top,
+    });
+    setOpenMenuId(buyerId);
+  };
+
+  useLayoutEffect(() => {
+    if (!openMenuId || !dropdownRef.current) return;
+
+    const rect = dropdownRef.current.getBoundingClientRect();
+    const viewportHeight = window.innerHeight;
+
+    if (rect.bottom > viewportHeight - 10) {
+      const newTop = menuPos.buttonTop - rect.height - 6;
+      if (newTop >= 10) {
+        setMenuPos((prev) => ({ ...prev, top: newTop }));
+      }
+    }
+  }, [openMenuId]);
+
+  const activeBuyer = openMenuId
+    ? buyers.find((b) => b.id === openMenuId)
+    : null;
+
   if (isLoading) {
     return (
       <div className={styles.page}>
@@ -98,159 +154,176 @@ export default function BuyersPage() {
   }
 
   return (
-    <div className={styles.page}>
-      {/* Header */}
-      <div className={styles.header}>
-        <h1 className={styles.title}>Buyers Management</h1>
-        <p className={styles.subtitle}>
-          Manage all registered buyers, their purchases, and activities.
-        </p>
-      </div>
-
-      {/* Search */}
-      <div className={styles.searchWrapper}>
-        <Icons.Search />
-        <input
-          type="text"
-          placeholder="Search by name or email..."
-          value={inputValue}
-          onChange={(e) => setInputValue(e.target.value)}
-          className={styles.searchInput}
-        />
-      </div>
-
-      {/* Tabs */}
-      <div className={styles.tabs}>
-        <button
-          className={`${styles.tab} ${availabilityTab === "active" ? styles.tabActive : ""}`}
-          onClick={() => updateAvailability("active")}
-        >
-          Active <span className={styles.badge}>{activeCount}</span>
-        </button>
-        <button
-          className={`${styles.tab} ${availabilityTab === "suspended" ? styles.tabActive : ""}`}
-          onClick={() => updateAvailability("suspended")}
-        >
-          Suspended <span className={styles.badge}>{suspendedCount}</span>
-        </button>
-      </div>
-
-      {/* Table */}
-      <div className={styles.tableWrapper}>
-        <div className={styles.tableHeader}>
-          <div>BUYER</div>
-          <div>PHONE</div>
-          <div>JOINED</div>
-          <div>STATUS</div>
-          <div className={styles.textRight}>ACTIONS</div>
+    <>
+      <div className={styles.page}>
+        {/* Header */}
+        <div className={styles.header}>
+          <h1 className={styles.title}>Buyers Management</h1>
+          <p className={styles.subtitle}>
+            Manage all registered buyers, their purchases, and activities.
+          </p>
         </div>
 
-        {buyers.length === 0 ? (
-          <div className={styles.emptyState}>
-            {searchQuery ? `No buyers matching "${searchQuery}"` : "No buyers found."}
+        {/* Search */}
+        <div className={styles.searchWrapper}>
+          <Icons.Search />
+          <input
+            type="text"
+            placeholder="Search by name or email..."
+            value={inputValue}
+            onChange={(e) => setInputValue(e.target.value)}
+            className={styles.searchInput}
+          />
+        </div>
+
+        {/* Tabs */}
+        <div className={styles.tabs}>
+          <button
+            className={`${styles.tab} ${availabilityTab === "active" ? styles.tabActive : ""}`}
+            onClick={() => updateAvailability("active")}
+          >
+            Active <span className={styles.badge}>{activeCount}</span>
+          </button>
+          <button
+            className={`${styles.tab} ${availabilityTab === "suspended" ? styles.tabActive : ""}`}
+            onClick={() => updateAvailability("suspended")}
+          >
+            Suspended <span className={styles.badge}>{suspendedCount}</span>
+          </button>
+        </div>
+
+        {/* Table */}
+        <div className={styles.tableWrapper}>
+          <div className={styles.tableHeader}>
+            <div>BUYER</div>
+            <div>PHONE</div>
+            <div>JOINED</div>
+            <div>STATUS</div>
+            <div className={styles.textRight}>ACTIONS</div>
           </div>
-        ) : (
-          buyers.map((buyer) => (
-            <div key={buyer.id} className={styles.tableRow}>
-              {/* Buyer Info */}
-              <div className={styles.userCell}>
-                <AppImage
-                  src={buyer.avatar}
-                  alt={buyer.name}
-                  className={styles.avatar}
-                  fallbackText={buyer.name.charAt(0).toUpperCase()}
-                />
-                <div className={styles.userInfo}>
-                  <div className={styles.name}>{buyer.name}</div>
-                  <div className={styles.email}>{buyer.email}</div>
+
+          {buyers.length === 0 ? (
+            <div className={styles.emptyState}>
+              {searchQuery
+                ? `No buyers matching "${searchQuery}"`
+                : "No buyers found."}
+            </div>
+          ) : (
+            buyers.map((buyer) => (
+              <div key={buyer.id} className={styles.tableRow}>
+                {/* Buyer Info */}
+                <div className={styles.userCell}>
+                  <AppImage
+                    src={buyer.avatar}
+                    alt={buyer.name}
+                    className={styles.avatar}
+                    fallbackText={buyer.name.charAt(0).toUpperCase()}
+                  />
+                  <div className={styles.userInfo}>
+                    <div className={styles.name}>{buyer.name}</div>
+                    <div className={styles.email}>{buyer.email}</div>
+                  </div>
                 </div>
-              </div>
 
-              {/* Phone */}
-              <div className={styles.phoneCell}>{buyer.phone || "-"}</div>
+                {/* Phone */}
+                <div className={styles.phoneCell}>{buyer.phone || "-"}</div>
 
-              {/* Joined */}
-              <div className={styles.joinedCell}>{buyer.joinedDate || "-"}</div>
+                {/* Joined */}
+                <div className={styles.joinedCell}>
+                  {buyer.joinedDate || "-"}
+                </div>
 
-              {/* Status */}
-              <div>
-                <span
-                  className={`${styles.statusBadge} ${
-                    buyer.isActive ? styles.statusActive : styles.statusSuspended
-                  }`}
-                >
-                  <span className={styles.statusDot} />
-                  {buyer.isActive ? "Active" : "Suspended"}
-                </span>
-              </div>
+                {/* Status */}
+                <div>
+                  <span
+                    className={`${styles.statusBadge} ${
+                      buyer.isActive ? styles.statusActive : styles.statusSuspended
+                    }`}
+                  >
+                    <span className={styles.statusDot} />
+                    {buyer.isActive ? "Active" : "Suspended"}
+                  </span>
+                </div>
 
-              {/* Actions */}
-              <div className={styles.actionsCell}>
-                <button
-                  className={styles.actionBtn}
-                  onClick={() => router.push(`/buyers/${buyer.id}`)}
-                  title="View Details"
-                >
-                  <Icons.Eye />
-                </button>
-                <button
-                  className={styles.actionBtn}
-                  onClick={() => handleDelete(buyer)}
-                  disabled={isActionLoading}
-                  title="Delete"
-                >
-                  <Icons.Trash />
-                </button>
-                <div className={styles.menuWrapper}>
+                {/* Actions */}
+                <div className={styles.actionsCell}>
                   <button
                     className={styles.actionBtn}
-                    onClick={(e) => {
-                      e.stopPropagation();
-                      setOpenMenuId(openMenuId === buyer.id ? null : buyer.id);
-                    }}
-                    disabled={isActionLoading}
-                    title="More Options"
+                    onClick={() => router.push(`/buyers/${buyer.id}`)}
+                    title="View Details"
                   >
-                    <Icons.Dots />
+                    <Icons.Eye />
                   </button>
-                  {openMenuId === buyer.id && (
-                    <div className={styles.dropdown} onClick={(e) => e.stopPropagation()}>
-                      <button
-                        className={styles.dropdownItem}
-                        onClick={() => {
-                          handleToggleStatus(buyer);
-                          setOpenMenuId(null);
-                        }}
-                      >
-                        {buyer.isActive ? (
-                          <>
-                            <Icons.Ban /> Suspend
-                          </>
-                        ) : (
-                          <>
-                            <Icons.Check /> Activate
-                          </>
-                        )}
-                      </button>
-                    </div>
-                  )}
+                  <button
+                    className={styles.actionBtn}
+                    onClick={() => handleDelete(buyer)}
+                    disabled={isActionLoading}
+                    title="Delete"
+                  >
+                    <Icons.Trash />
+                  </button>
+                  <div className={styles.menuWrapper}>
+                    <button
+                      className={styles.actionBtn}
+                      onClick={(e) => handleMenuToggle(e, buyer.id)}
+                      disabled={isActionLoading}
+                      title="More Options"
+                    >
+                      <Icons.Dots />
+                    </button>
+                  </div>
                 </div>
               </div>
-            </div>
-          ))
+            ))
+          )}
+        </div>
+
+        {/* Pagination */}
+        {totalPages > 0 && (
+          <Pagination
+            currentPage={currentPage}
+            totalPages={totalPages}
+            totalItems={totalItems}
+            itemsPerPage={ITEMS_PER_PAGE}
+            onPageChange={setCurrentPage}
+          />
         )}
       </div>
 
-      {/* Pagination */}
-      {totalPages > 0 && (
-        <Pagination
-          currentPage={currentPage}
-          totalPages={totalPages}
-          totalItems={totalItems}
-          itemsPerPage={ITEMS_PER_PAGE}
-          onPageChange={setCurrentPage}
-        />
-      )}
-    </div>
+      {/* Portal dropdown */}
+      {openMenuId &&
+        activeBuyer &&
+        typeof document !== "undefined" &&
+        createPortal(
+          <div
+            ref={dropdownRef}
+            className={styles.dropdown}
+            style={{
+              top: `${menuPos.top}px`,
+              left: `${menuPos.left}px`,
+            }}
+            onClick={(e) => e.stopPropagation()}
+          >
+            <button
+              className={styles.dropdownItem}
+              onClick={() => {
+                handleToggleStatus(activeBuyer);
+                setOpenMenuId(null);
+              }}
+            >
+              {activeBuyer.isActive ? (
+                <>
+                  <Icons.Ban /> Suspend
+                </>
+              ) : (
+                <>
+                  <Icons.Check /> Activate
+                </>
+              )}
+            </button>
+          </div>,
+          document.body
+        )}
+    </>
   );
 }

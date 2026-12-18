@@ -52,11 +52,10 @@ const NAV_ITEMS = [
   { name: "Users", href: "/users", icon: Icons.Users },
   { name: "Farmers", href: "/farmers", icon: Icons.Users },
   { name: "Buyers", href: "/buyers", icon: Icons.Bag },
-  { name: "Labours", href: "/labours", icon: Icons.Users }, // Added Labours
+  { name: "Labours", href: "/labours", icon: Icons.Users },
   { name: "Crops", href: "/crops", icon: Icons.LeafSmall },
   { name: "Machinery", href: "/machinery", icon: Icons.Tractor },
-  { name: "Queries", href: "/queries", icon: Icons.MessageSquare },
-  // Removed Settings
+  { name: "Reports", href: "/reports", icon: Icons.MessageSquare },
 ];
 
 type Props = {
@@ -77,7 +76,7 @@ export default function Sidebar({ isOpen, onClose }: Props) {
     <aside className={`${styles.sidebar} ${isOpen ? styles.sidebarOpen : ""}`}>
       <div className={styles.logoArea}>
         <div className={styles.logoIcon}><Icons.Leaf /></div>
-        <span className={styles.logoText}>AgriAdmin</span>
+        <span className={styles.logoText}>AgriConnect</span>
       </div>
 
       <span className={styles.navSectionTitle}>MAIN MENU</span>

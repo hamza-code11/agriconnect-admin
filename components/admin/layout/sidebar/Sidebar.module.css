@@ -34,8 +34,9 @@
   font-family: var(--font-extrabold);
   font-size: var(--font-lg);
   color: var(--text-primary);
+  font-weight: bold;
 }
-
+ 
 .navSectionTitle {
   font-family: var(--font-semibold);
   font-size: 10px;
