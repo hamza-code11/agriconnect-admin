@@ -1,0 +1,258 @@
+/* src/components/admin/scans/ScansPage.module.css */
+.page {
+  display: flex;
+  flex-direction: column;
+  gap: var(--spacing-md);
+}
+
+.header { display: flex; flex-direction: column; gap: 4px; }
+.title {
+  font-family: var(--font-bold);
+  font-size: var(--font-2xl);
+  color: var(--text-primary);
+}
+.subtitle {
+  font-family: var(--font-regular);
+  font-size: var(--font-sm);
+  color: var(--text-secondary);
+}
+
+
+/* Search */
+.searchWrapper {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  background: var(--bg-card);
+  border: 1px solid var(--border-color);
+  border-radius: var(--radius-full);
+  padding: 0 var(--spacing-lg);
+  height: 48px;
+  color: var(--text-muted);
+}
+.searchInput {
+  flex: 1;
+  border: none;
+  background: transparent;
+  outline: none;
+  font-family: var(--font-regular);
+  font-size: var(--font-sm);
+  color: var(--text-primary);
+  min-width: 0;
+}
+.searchInput::placeholder { color: var(--text-muted); }
+
+/* Filter row */
+.filterRow {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+.filterLabel {
+  font-family: var(--font-bold);
+  font-size: 11px;
+  color: var(--text-muted);
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+  margin-right: 4px;
+}
+.chip {
+  padding: 6px 14px;
+  border-radius: var(--radius-full);
+  border: 1px solid var(--border-color);
+  background: var(--bg-card);
+  color: var(--text-secondary);
+  font-family: var(--font-medium);
+  font-size: 12px;
+  cursor: pointer;
+  transition: all 0.2s;
+  white-space: nowrap;
+}
+.chip:hover { border-color: var(--accent-primary); }
+.chipActive {
+  background: var(--accent-primary);
+  color: #fff;
+  border-color: var(--accent-primary);
+  font-family: var(--font-bold);
+}
+
+/* Table */
+.tableWrapper {
+  background: var(--bg-card);
+  border: 1px solid var(--border-color);
+  border-radius: var(--radius-lg);
+  overflow-x: auto;
+  -webkit-overflow-scrolling: touch;
+}
+.tableHeader,
+.tableRow {
+  display: grid;
+  grid-template-columns: 2.5fr 1.8fr 0.8fr 0.8fr 0.8fr 1fr 90px;
+  gap: var(--spacing-md);
+  padding: var(--spacing-md) var(--spacing-lg);
+  min-width: 1000px;
+  align-items: center;
+}
+.tableHeader {
+  background: var(--bg-secondary);
+  border-bottom: 1px solid var(--border-color);
+  border-radius: var(--radius-lg) var(--radius-lg) 0 0;
+  font-family: var(--font-bold);
+  font-size: 11px;
+  color: var(--text-muted);
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+}
+.tableRow {
+  border-bottom: 1px solid var(--border-light);
+  transition: background 0.2s;
+}
+.tableRow:hover { background: var(--bg-secondary); }
+.tableRow:last-child { border-bottom: none; }
+.textRight { text-align: right; }
+
+/* Scan cell */
+.scanCell { display: flex; align-items: center; gap: 10px; min-width: 0; }
+.scanThumb {
+  width: 48px;
+  height: 48px;
+  border-radius: var(--radius-md);
+  object-fit: cover;
+  flex-shrink: 0;
+  background: var(--bg-secondary);
+}
+.scanInfo { min-width: 0; }
+.cropName {
+  font-family: var(--font-bold);
+  font-size: var(--font-sm);
+  color: var(--text-primary);
+}
+.diseaseName {
+  font-family: var(--font-regular);
+  font-size: 11px;
+  color: var(--text-secondary);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.confidence {
+  font-family: var(--font-semibold);
+  font-size: 10px;
+  color: var(--accent-primary);
+  margin-top: 2px;
+}
+
+/* User cell */
+.userCell { display: flex; align-items: center; gap: 8px; min-width: 0; }
+.userAvatar {
+  width: 36px;
+  height: 36px;
+  border-radius: 50%;
+  object-fit: cover;
+  flex-shrink: 0;
+  background: var(--accent-ultra-light);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-family: var(--font-bold);
+  font-size: 12px;
+  color: var(--accent-primary);
+}
+.userInfo { min-width: 0; }
+.userName {
+  font-family: var(--font-semibold);
+  font-size: var(--font-xs);
+  color: var(--text-primary);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.userEmail {
+  font-family: var(--font-regular);
+  font-size: 10px;
+  color: var(--text-muted);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+/* Badges */
+.roleBadge {
+  padding: 3px 10px;
+  border-radius: var(--radius-full);
+  background: var(--accent-ultra-light);
+  color: var(--accent-primary);
+  font-family: var(--font-bold);
+  font-size: 10px;
+  text-transform: uppercase;
+  white-space: nowrap;
+}
+.statusBadge {
+  padding: 3px 10px;
+  border-radius: var(--radius-full);
+  font-family: var(--font-bold);
+  font-size: 10px;
+  text-transform: uppercase;
+  white-space: nowrap;
+}
+.statusHealthy { background: var(--success-light); color: var(--success); }
+.statusDisease { background: var(--danger-light); color: var(--danger); }
+
+.severityBadge {
+  padding: 3px 10px;
+  border-radius: var(--radius-full);
+  font-family: var(--font-bold);
+  font-size: 10px;
+  text-transform: uppercase;
+  white-space: nowrap;
+}
+.sevNone { background: var(--success-light); color: var(--success); }
+.sevMild { background: var(--warning-light); color: var(--warning); }
+.sevModerate { background: var(--accent-ultra-light); color: var(--accent-primary); }
+.sevSevere { background: var(--danger-light); color: var(--danger); }
+
+.dateCell {
+  font-family: var(--font-regular);
+  font-size: 11px;
+  color: var(--text-secondary);
+  white-space: nowrap;
+}
+
+/* Actions */
+.actionsCell { display: flex; gap: 6px; justify-content: flex-end; }
+.actionBtn {
+  width: 32px;
+  height: 32px;
+  border-radius: var(--radius-md);
+  border: 1px solid var(--border-color);
+  background: transparent;
+  color: var(--text-secondary);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  transition: all 0.2s;
+  flex-shrink: 0;
+}
+.actionBtn:hover {
+  background: var(--bg-secondary);
+  color: var(--text-primary);
+}
+.deleteBtn:hover {
+  color: var(--danger);
+  border-color: var(--danger);
+  background: var(--danger-light);
+}
+
+.emptyState {
+  padding: var(--spacing-xl);
+  text-align: center;
+  color: var(--text-muted);
+  font-family: var(--font-regular);
+}
+
+/* Responsive */
+@media (max-width: 768px) {
+  .summaryGrid { grid-template-columns: 1fr; }
+}

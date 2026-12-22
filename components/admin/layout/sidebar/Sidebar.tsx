@@ -35,6 +35,15 @@ const Icons = {
       <circle cx="7" cy="18" r="4"></circle><circle cx="19" cy="18" r="2"></circle><path d="M9 18h8"></path><path d="M7 14V6l6-3 3 9"></path><path d="M16 9h4"></path>
     </svg>
   ),
+  Scan: () => (
+    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+      <path d="M3 7V5a2 2 0 0 1 2-2h2"></path>
+      <path d="M17 3h2a2 2 0 0 1 2 2v2"></path>
+      <path d="M21 17v2a2 2 0 0 1-2 2h-2"></path>
+      <path d="M7 21H5a2 2 0 0 1-2-2v-2"></path>
+      <line x1="7" y1="12" x2="17" y2="12"></line>
+    </svg>
+  ),
   Logout: () => (
     <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
       <path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"></path><polyline points="16 17 21 12 16 7"></polyline><line x1="21" y1="12" x2="9" y2="12"></line>
@@ -55,6 +64,7 @@ const NAV_ITEMS = [
   { name: "Labours", href: "/labours", icon: Icons.Users },
   { name: "Crops", href: "/crops", icon: Icons.LeafSmall },
   { name: "Machinery", href: "/machinery", icon: Icons.Tractor },
+  { name: "AI Scans", href: "/scans", icon: Icons.Scan }, 
   { name: "Reports", href: "/reports", icon: Icons.MessageSquare },
 ];
 
